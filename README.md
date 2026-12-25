@@ -1,42 +1,22 @@
-# Nuxt 3 Minimal Starter
+# lordemmo.me
 
-Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Personal site of Emmanuel Olubiyi. SvelteKit (Svelte 5), fully prerendered, deployed on Vercel.
 
-## Setup
+## Develop
 
-Make sure to install the dependencies:
-
-```bash
-# yarn
-yarn install
-
-# npm
-npm install
-
-# pnpm
-pnpm install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`
+Requires Node 22.17+ (`.nvmrc` pins 24).
 
 ```bash
-npm run dev
+npm ci          # install exact versions from the lockfile
+npm run dev     # http://localhost:5173
+npm run check   # type and Svelte checks
+npm run build   # static output in build/ (or .vercel/output on Vercel)
+npm run preview # serve the production build
 ```
 
-## Production
+## Decisions
 
-Build the application for production:
-
-```bash
-npm run build
-```
-
-Locally preview production build:
-
-```bash
-npm run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+- **Static only.** Every route is prerendered (`src/routes/+layout.ts`). No server functions run in production.
+- **Security.** Strict CSP with hashed scripts (no inline JS allowed), plus security headers added to the Vercel output in `vite.config.ts`. `.npmrc` blocks dependency install scripts and pins exact versions.
+- **Lean.** Only SvelteKit, Svelte, Vite, TypeScript and svelte-check. Add tools when they're needed.
+- The previous Nuxt site lives on the `v1` branch.
