@@ -30,7 +30,7 @@ describe('Die', () => {
 		const cube = container.querySelector<HTMLElement>('.cube');
 		const rolls = cube?.style.getPropertyValue('--rolls') ?? '';
 		expect(rolls.match(/die-roll/g)).toHaveLength(5);
-		expect(rolls).toContain('2460ms');
+		expect(rolls).toContain('3460ms');
 		expect(getComputedStyle(cube as HTMLElement).animationName.split(', ')).toHaveLength(5);
 	});
 

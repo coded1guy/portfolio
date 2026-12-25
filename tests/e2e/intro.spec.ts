@@ -1,7 +1,7 @@
 import { expect, gotoSettled, test } from './fixtures.ts';
 
 test.describe('landing intro', () => {
-	test('plays through the storyboard and settles in about five seconds', async ({ page }) => {
+	test('plays through the storyboard and settles in under nine seconds', async ({ page }) => {
 		await page.goto('/');
 		const html = page.locator('html');
 		const curtain = page.getByTestId('intro-curtain');
@@ -12,8 +12,8 @@ test.describe('landing intro', () => {
 		await expect(html).not.toHaveAttribute('data-intro', 'seen');
 
 		// The curtain lifts; the intro ends by itself.
-		await expect(curtain).toBeHidden({ timeout: 4000 });
-		await expect(html).toHaveAttribute('data-intro', 'seen', { timeout: 6000 });
+		await expect(curtain).toBeHidden({ timeout: 5000 });
+		await expect(html).toHaveAttribute('data-intro', 'seen', { timeout: 10_000 });
 
 		await expect(page.getByRole('heading', { level: 1 })).toContainText('Backend Engineer');
 		await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
@@ -63,7 +63,7 @@ test.describe('landing intro', () => {
 		await page.context().clearCookies();
 		const fresh = await page.context().newPage();
 		await fresh.goto('/');
-		await expect(fresh.locator('html')).toHaveAttribute('data-intro', 'seen', { timeout: 7000 });
+		await expect(fresh.locator('html')).toHaveAttribute('data-intro', 'seen', { timeout: 11_000 });
 		await fresh.waitForTimeout(300);
 		const played = await fresh.getByRole('heading', { level: 1 }).boundingBox();
 		expect(played?.x).toBeCloseTo(settled?.x ?? NaN, 0);

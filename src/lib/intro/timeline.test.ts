@@ -10,9 +10,17 @@ describe('timeline', () => {
 		expect(t.done).toBeGreaterThanOrEqual(lastAnimationEnd(counts));
 	});
 
-	it('settles within the storyboard budget of about five seconds', () => {
-		expect(t.done).toBeLessThanOrEqual(5200);
-		expect(lastAnimationEnd(counts)).toBeGreaterThanOrEqual(4000);
+	it('takes its time, but settles within about nine seconds', () => {
+		expect(t.done).toBeLessThanOrEqual(9000);
+		expect(lastAnimationEnd(counts)).toBeGreaterThanOrEqual(7000);
+	});
+
+	it('rests on every title long enough to read it', () => {
+		expect(t.roll.hold).toBeGreaterThanOrEqual(250);
+		// The opening title shows through the lifting curtain, then rests once it is gone.
+		expect(t.roll.start - (t.curtainOut.start + t.curtainOut.duration)).toBeGreaterThanOrEqual(250);
+		// The final title settles before it glides away.
+		expect(t.glide.start - (rollEnd(t.roll.steps.length) + t.roll.lag)).toBeGreaterThanOrEqual(100);
 	});
 
 	it('has one more role than roll steps', () => {
@@ -38,15 +46,15 @@ describe('timeline', () => {
 });
 
 describe('rolls', () => {
-	it('starts each roll when the one before ends', () => {
-		expect(rolls().map((roll) => roll.start)).toEqual([2400, 2570, 2760, 2980, 3240]);
+	it('starts each roll a hold after the one before ends', () => {
+		expect(rolls().map((roll) => roll.start)).toEqual([3400, 4040, 4700, 5380, 6100]);
 		expect(rolls().map((roll) => roll.duration)).toEqual([...t.roll.steps]);
 	});
 
 	it('accepts another roll', () => {
-		expect(rolls({ start: 100, steps: [10, 20] })).toEqual([
+		expect(rolls({ start: 100, steps: [10, 20], hold: 5 })).toEqual([
 			{ start: 100, duration: 10 },
-			{ start: 110, duration: 20 }
+			{ start: 115, duration: 20 }
 		]);
 	});
 });
@@ -57,8 +65,9 @@ describe('rollEnd', () => {
 	});
 
 	it('adds up the finished rolls', () => {
-		expect(rollEnd(2)).toBe(2400 + 170 + 190);
-		expect(rollEnd(t.roll.steps.length)).toBe(3600);
+		expect(rollEnd(1)).toBe(3400 + 360);
+		expect(rollEnd(2)).toBe(3400 + 360 + 280 + 380);
+		expect(rollEnd(t.roll.steps.length)).toBe(6640);
 	});
 });
 

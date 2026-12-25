@@ -7,25 +7,28 @@
  */
 export const timeline = {
 	/** "Hi, I am Emmanuel Olubiyi" reveals word by word. */
-	greeting: { start: 0, stagger: 140, duration: 650 },
-	/** The greeting holds, then fades away. */
-	greetingOut: { start: 1500, duration: 300 },
+	greeting: { start: 0, stagger: 200, duration: 800 },
+	/** The greeting holds long enough to read, then fades away. */
+	greetingOut: { start: 2200, duration: 400 },
 	/** The curtain lifts on "I am a Software Engineer", centred on screen. */
-	curtainOut: { start: 1800, duration: 450 },
-	/** The dice roll a quarter turn per step, slowing down as they settle. The second die lags a beat. */
-	roll: { start: 2400, steps: [170, 190, 220, 260, 360], lag: 60 },
+	curtainOut: { start: 2600, duration: 550 },
+	/**
+	 * The dice roll a quarter turn per step, slowing down as they settle, and
+	 * rest on each title for `hold` so it can be read. The second die lags a beat.
+	 */
+	roll: { start: 3400, steps: [360, 380, 400, 440, 540], hold: 280, lag: 70 },
 	/** The title glides into its column. */
-	glide: { start: 3600, duration: 650 },
+	glide: { start: 6850, duration: 750 },
 	/** The bio drops in, then the location line fades up. */
-	bio: { start: 3700, duration: 700 },
-	overline: { start: 3950, duration: 500 },
+	bio: { start: 6950, duration: 800 },
+	overline: { start: 7200, duration: 550 },
 	/** The photo slides in from the left, then the watch button rises. */
-	portrait: { start: 4100, duration: 800 },
-	watch: { start: 4300, duration: 550 },
+	portrait: { start: 7300, duration: 900 },
+	watch: { start: 7550, duration: 600 },
 	/** The logo and links fade down one after another. */
-	nav: { start: 4500, duration: 450, stagger: 40 },
+	nav: { start: 7750, duration: 500, stagger: 50 },
 	/** Everything has settled. */
-	done: 5150
+	done: 8550
 } as const;
 
 export type Timeline = typeof timeline;
@@ -34,6 +37,8 @@ export type Timeline = typeof timeline;
 export interface Roll {
 	start: number;
 	steps: readonly number[];
+	/** Pause between rolls. */
+	hold: number;
 }
 
 /** Each roll's start time and duration. */
@@ -41,14 +46,15 @@ export function rolls(roll: Roll = timeline.roll): { start: number; duration: nu
 	let at = roll.start;
 	return roll.steps.map((duration) => {
 		const start = at;
-		at += duration;
+		at += duration + roll.hold;
 		return { start, duration };
 	});
 }
 
 /** When the first `count` rolls have finished (0 means "before the first roll"). */
 export function rollEnd(count: number, roll: Roll = timeline.roll): number {
-	return roll.steps.slice(0, count).reduce<number>((at, step) => at + step, roll.start);
+	const last = rolls(roll)[count - 1];
+	return last ? last.start + last.duration : roll.start;
 }
 
 /** The moment the last animation finishes, given how many words and nav items stagger in. */

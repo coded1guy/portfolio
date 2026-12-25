@@ -20,7 +20,7 @@ test.describe('responsive layout', () => {
 				await page.goto('/');
 				let elapsed = 0;
 				// Greeting, rolling dice, glide.
-				for (const at of [500, 2700, 4000]) {
+				for (const at of [800, 4500, 7200]) {
 					await page.waitForTimeout(at - elapsed);
 					elapsed = at;
 					const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
