@@ -43,12 +43,22 @@ test.describe('responsive layout', () => {
 				await gotoSettled(page);
 				const nav = page.getByRole('navigation', { name: 'Main' });
 				await expect(nav.getByRole('link', { name: /home/ })).toBeVisible();
-				if (size.width >= 768) {
+				if (size.width >= 1024) {
 					await expect(nav.getByRole('link', { name: 'Work', exact: true })).toBeVisible();
-					await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+					await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden();
 				} else {
-					await page.getByRole('button', { name: 'Menu' }).click();
-					await expect(page.locator('#site-menu').getByRole('link', { name: 'Work' })).toBeVisible();
+					await page.getByRole('button', { name: 'Open menu' }).click();
+					const menu = page.getByRole('navigation', { name: 'Menu' });
+					await expect(menu.getByRole('link', { name: 'Work' })).toBeVisible();
+					// Full screen on phones, a 500px panel on the right from 640px.
+					const panel = page.locator('#site-menu');
+					// Once it has slid in.
+					await expect.poll(async () => Math.round(((await panel.boundingBox())?.x ?? 0) + ((await panel.boundingBox())?.width ?? 0))).toBe(size.width);
+					const box = await panel.boundingBox();
+					expect(Math.round(box?.width ?? 0)).toBe(size.width < 640 ? size.width : 500);
+					expect(Math.round(box?.height ?? 0)).toBe(size.height);
+					await page.getByRole('button', { name: 'Close menu' }).click();
+					await expect(menu).toBeHidden();
 				}
 			});
 
@@ -57,7 +67,7 @@ test.describe('responsive layout', () => {
 					await gotoSettled(page);
 					const bottom = await page.evaluate(() =>
 						Math.max(
-							...['[data-hero] figure', '[data-hero] .watch', '[data-hero] .location'].map(
+							...['[data-hero] figure', '[data-hero] .watch', '[data-hero] .bio'].map(
 								(selector) => document.querySelector(selector)?.getBoundingClientRect().bottom ?? Infinity
 							)
 						)

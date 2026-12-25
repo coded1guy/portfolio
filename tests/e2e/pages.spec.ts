@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, gotoSettled, test } from './fixtures.ts';
 import { navLinks, site } from '../../src/lib/content/site.ts';
 
@@ -17,15 +18,37 @@ test.describe('pages', () => {
 		expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
 	});
 
-	for (const link of navLinks) {
+	const openNav = async (page: Page, isMobile: boolean) => {
+		if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
+	};
+
+	for (const link of navLinks.filter((l) => l.href !== '/')) {
 		test(`${link.label} is reachable from the nav`, async ({ page, isMobile }) => {
 			await gotoSettled(page);
-			if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+			await openNav(page, isMobile);
 			await page.getByRole('link', { name: link.label, exact: true }).locator('visible=true').click();
 			await expect(page).toHaveURL(link.href);
 			await expect(page.getByRole('heading', { level: 1 })).toContainText(link.label);
 		});
 	}
+
+	test('Home leads back to the landing page and is marked as current there', async ({ page, isMobile }) => {
+		await gotoSettled(page, '/work');
+		await openNav(page, isMobile);
+		await page.getByRole('link', { name: 'Home', exact: true }).locator('visible=true').click();
+		await expect(page).toHaveURL('/');
+		await openNav(page, isMobile);
+		await expect(page.getByRole('link', { name: 'Home', exact: true }).locator('visible=true')).toHaveAttribute('aria-current', 'page');
+	});
+
+	test('the menu locks the page and closes with Escape', async ({ page, isMobile }) => {
+		test.skip(!isMobile, 'the menu is for small screens');
+		await gotoSettled(page);
+		await openNav(page, isMobile);
+		expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('navigation', { name: 'Menu' })).toBeHidden();
+	});
 
 	test('an unknown page gets the 404', async ({ page, problems }) => {
 		const response = await page.goto('/no-such-page');

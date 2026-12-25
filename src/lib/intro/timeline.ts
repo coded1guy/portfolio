@@ -16,19 +16,18 @@ export const timeline = {
 	 * The dice roll a quarter turn per step, slowing down as they settle, and
 	 * rest on each title for `hold` so it can be read. The second die lags a beat.
 	 */
-	roll: { start: 3400, steps: [360, 380, 400, 440, 540], hold: 280, lag: 70 },
+	roll: { start: 3400, steps: [420, 460, 560], hold: 400, lag: 70 },
 	/** The title glides into its column. */
-	glide: { start: 6850, duration: 750 },
-	/** The bio drops in, then the location line fades up. */
-	bio: { start: 6950, duration: 800 },
-	overline: { start: 7200, duration: 550 },
+	glide: { start: 5900, duration: 750 },
+	/** The bio drops in. */
+	bio: { start: 6000, duration: 800 },
 	/** The photo slides in from the left, then the watch button rises. */
-	portrait: { start: 7300, duration: 900 },
-	watch: { start: 7550, duration: 600 },
+	portrait: { start: 6300, duration: 900 },
+	watch: { start: 6550, duration: 600 },
 	/** The logo and links fade down one after another. */
-	nav: { start: 7750, duration: 500, stagger: 50 },
+	nav: { start: 6750, duration: 500, stagger: 50 },
 	/** Everything has settled. */
-	done: 8550
+	done: 7600
 } as const;
 
 export type Timeline = typeof timeline;
@@ -69,7 +68,6 @@ export function lastAnimationEnd(
 		rollEnd(t.roll.steps.length, t.roll) + t.roll.lag,
 		t.glide.start + t.glide.duration,
 		t.bio.start + t.bio.duration,
-		t.overline.start + t.overline.duration,
 		t.portrait.start + t.portrait.duration,
 		t.watch.start + t.watch.duration,
 		t.nav.start + (navItems - 1) * t.nav.stagger + t.nav.duration

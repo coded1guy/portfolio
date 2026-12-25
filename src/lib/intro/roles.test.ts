@@ -29,19 +29,28 @@ describe('buildDice', () => {
 		for (const die of dice) expect(frontText(die, roleSequence.length - 1)).toBe(die.finalText);
 	});
 
-	it('only swaps a word while its face is at the back, out of sight', () => {
-		for (const die of dice) {
-			die.faces.forEach((face, slot) => {
-				if (!face.swap) return;
-				const front = face.swap.afterRoll % FACES;
-				expect((slot - front + FACES) % FACES).toBe(2);
-			});
-		}
+	it('fits the current four titles on the four faces, with no swaps', () => {
+		for (const die of dice) expect(die.faces.every((face) => !face.swap)).toBe(true);
 	});
 
-	it('swaps "Software" for "Solution" and "Engineer" for "Architect"', () => {
-		expect(dice[0]?.faces[0]).toEqual({ text: 'Software', swap: { text: 'Solution', afterRoll: 2 } });
-		expect(dice[1]?.faces[0]).toEqual({ text: 'Engineer', swap: { text: 'Architect', afterRoll: 2 } });
+	it('reuses a face, swapping its word out of sight, when there are more than four titles', () => {
+		const six: Role[] = [
+			['Software', 'Engineer'],
+			['Backend', 'Engineer'],
+			['Integrations', 'Engineer'],
+			['Systems', 'Engineer'],
+			['Solution', 'Architect'],
+			['Backend', 'Engineer']
+		];
+		const long = buildDice(six);
+		expect(long[0]?.faces[0]).toEqual({ text: 'Software', swap: { text: 'Solution', afterRoll: 2 } });
+		expect(long[1]?.faces[0]).toEqual({ text: 'Engineer', swap: { text: 'Architect', afterRoll: 2 } });
+		six.forEach((role, rolls) => expect(long.map((die) => frontText(die, rolls))).toEqual(role));
+		for (const die of long) {
+			die.faces.forEach((face, slot) => {
+				if (face.swap) expect((slot - (face.swap.afterRoll % FACES) + FACES) % FACES).toBe(2);
+			});
+		}
 	});
 
 	it('leaves unused faces blank', () => {

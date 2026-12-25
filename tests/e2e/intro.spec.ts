@@ -20,12 +20,15 @@ test.describe('landing intro', () => {
 		await expect(page.getByRole('button', { name: /Watch who I am/ })).toBeVisible();
 	});
 
-	test('the title rolls through every role', async ({ page }) => {
+	test('the title rolls from Software Engineer to Systems Engineer to Solution Architect to Backend Engineer', async ({ page }) => {
 		await page.goto('/');
-		const words = await page.locator('.dice .text').allTextContents();
-		for (const word of ['Software', 'Backend', 'Integrations', 'Systems', 'Solution', 'Engineer', 'Architect']) {
-			expect(words).toContain(word);
-		}
+		const faces = await page.locator('.die').evaluateAll((dice) =>
+			dice.map((die) => [...die.querySelectorAll('.face')].map((face) => face.textContent?.trim()))
+		);
+		expect(faces).toEqual([
+			['Software', 'Systems', 'Solution', 'Backend'],
+			['Engineer', 'Engineer', 'Architect', 'Engineer']
+		]);
 	});
 
 	test('a key press skips straight to the end', async ({ page }) => {

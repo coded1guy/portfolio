@@ -88,8 +88,9 @@
 		background: var(--color-amaranth-100);
 	}
 
-	/* No page scroll behind an open dialog. */
-	html:has(dialog[open]) {
+	/* No page scroll behind an open dialog or the menu. */
+	html:has(dialog[open]),
+	html:has(#site-menu:popover-open) {
 		overflow: hidden;
 	}
 }

@@ -1,17 +1,25 @@
 <!--
-	Floating, transparent navigation. On the landing page it fades in at the
-	end of the intro. Colours come from --nav-fg / --nav-accent so a dark
-	section can flip them later.
+	Floating navigation. Transparent at the top of the page; it slides away
+	while the page scrolls and comes back on frosted glass once it stops.
+	On the landing page it fades in at the end of the intro. Below 1024px the
+	links move into a menu: full screen on phones, a 500px panel on tablets.
+	Colours come from --nav-fg / --nav-accent so a dark section can flip them.
 -->
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import NavLabel from './NavLabel.svelte';
+	import CloseIcon from '#lib/components/icons/CloseIcon.svelte';
+	import MenuIcon from '#lib/components/icons/MenuIcon.svelte';
 	import logo from '#lib/assets/logo-brand.svg';
 	import { navLinks, site } from '#lib/content/site.ts';
 	import { msVars } from '#lib/intro/css.ts';
 	import { timeline } from '#lib/intro/timeline.ts';
+	import { watchScroll, type ScrollState } from '#lib/nav/scroll.ts';
 
 	let { pathname }: { pathname: string } = $props();
 
 	let menu: HTMLElement | undefined = $state();
+	let scroll: ScrollState = $state({ scrolling: false, atTop: true });
 
 	const intro = msVars({
 		't-nav': timeline.nav.start,
@@ -20,68 +28,121 @@
 	});
 
 	const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+	onMount(() => watchScroll({ onChange: (state) => (scroll = state) }));
 </script>
 
-<header class="site-nav fixed inset-x-0 top-0 z-50" style={intro}>
+<header
+	class="site-nav fixed inset-x-0 top-0 z-50"
+	data-scrolling={scroll.scrolling || undefined}
+	data-glass={!scroll.atTop || undefined}
+	style={intro}
+>
 	<nav
 		aria-label="Main"
-		class="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:h-24 lg:px-[clamp(2rem,5.5vw,5rem)]"
+		class="mx-auto flex h-18 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:h-22 lg:px-[clamp(2rem,5.5vw,5rem)]"
 	>
 		<a href="/" class="nav-item rounded-full" style:--i={0} aria-label="{site.name}, home">
 			<img src={logo} alt="" width="48" height="48" class="size-10 lg:size-12" />
 		</a>
 
-		<ul class="hidden items-center gap-9 md:flex">
+		<ul class="hidden items-center gap-8 lg:flex">
 			{#each navLinks as link, i (link.href)}
 				<li class="nav-item" style:--i={i + 1}>
 					<a class="nav-link" href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
-						{link.label}
+						<NavLabel text={link.label} />
 					</a>
 				</li>
 			{/each}
 		</ul>
 
-		<button type="button" class="nav-item menu-button md:hidden" style:--i={1} popovertarget="site-menu">
-			Menu
+		<button type="button" class="nav-item icon-button grid lg:hidden" style:--i={1} popovertarget="site-menu" aria-label="Open menu">
+			<MenuIcon class="size-7" />
 		</button>
 	</nav>
+</header>
 
-	<div id="site-menu" popover bind:this={menu} class="menu md:hidden">
-		<ul class="flex flex-col">
-			{#each navLinks as link (link.href)}
-				<li>
+<!-- Outside the header, whose transform and backdrop filter would otherwise trap it. -->
+<div id="site-menu" popover bind:this={menu} class="menu">
+	<nav aria-label="Menu" class="flex h-full flex-col px-5 sm:px-8">
+		<div class="flex h-18 shrink-0 items-center justify-between">
+			<a href="/" class="rounded-full" aria-label="{site.name}, home" onclick={() => menu?.hidePopover()}>
+				<img src={logo} alt="" width="48" height="48" class="size-10" />
+			</a>
+			<button type="button" class="icon-button grid" popovertarget="site-menu" popovertargetaction="hide" aria-label="Close menu">
+				<CloseIcon thin class="size-7" />
+			</button>
+		</div>
+
+		<ul class="flex flex-1 flex-col justify-center gap-1 pb-18">
+			{#each navLinks as link, i (link.href)}
+				<li class="menu-item" style:--i={i}>
 					<a
 						class="menu-link"
 						href={link.href}
 						aria-current={isCurrent(link.href) ? 'page' : undefined}
 						onclick={() => menu?.hidePopover()}
 					>
-						{link.label}
+						<span class="menu-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+						<NavLabel text={link.label} />
 					</a>
 				</li>
 			{/each}
 		</ul>
-	</div>
-</header>
+	</nav>
+</div>
 
 <style>
 	.site-nav {
 		--nav-fg: var(--color-ink);
 		--nav-accent: var(--color-brand);
 		color: var(--nav-fg);
+		border-bottom: 1px solid transparent;
+		transition:
+			transform 0.45s var(--ease-out-expo),
+			background-color 0.3s ease-out,
+			border-color 0.3s ease-out,
+			backdrop-filter 0.3s ease-out;
 	}
 
-	.nav-link,
-	.menu-button {
-		position: relative;
-		padding-block: 0.25rem;
-		font: 600 0.875rem / 1.43 var(--font-heading);
-		color: var(--nav-fg);
+	/* Out of the way while the page moves, unless someone is tabbing through it. */
+	.site-nav[data-scrolling]:not(:focus-within) {
+		transform: translateY(-100%);
+		transition-duration: 0.25s;
+		transition-timing-function: ease-in;
 	}
 
-	/* Underline that draws in from the left on hover and stays on the current page. */
+	.site-nav[data-glass] {
+		background-color: color-mix(in srgb, var(--color-page) 62%, transparent);
+		border-bottom-color: color-mix(in srgb, var(--color-line) 45%, transparent);
+		/* Standard property only: the build adds the -webkit- prefix where needed (writing both lets the minifier drop one). */
+		backdrop-filter: blur(18px) saturate(1.6);
+	}
+
+	@supports not (backdrop-filter: blur(1px)) {
+		.site-nav[data-glass] {
+			background-color: color-mix(in srgb, var(--color-page) 94%, transparent);
+		}
+	}
+
+	/* Links: the weight swells on hover and stays bold on the current page; an underline draws in.
+	   (Setting display here is safe: the responsive hiding is on their list.) */
 	.nav-link {
+		position: relative;
 		display: inline-block;
+		padding-block: 0.25rem;
+		font: 500 0.9375rem / 1.4 var(--font-heading);
+		color: var(--nav-fg);
+		transition: color 0.3s ease-out;
+	}
+
+	.nav-link:hover :global(.nav-label .text),
+	.nav-link[aria-current='page'] :global(.nav-label .text) {
+		font-weight: 700;
+	}
+
+	.nav-link[aria-current='page'] {
+		color: var(--nav-accent);
 	}
 
 	.nav-link::after {
@@ -102,60 +163,124 @@
 		transform-origin: left;
 	}
 
-	.menu-button {
-		padding: 0.5rem 1rem;
-		border: 1px solid var(--color-line);
+	/* No display here: Tailwind's lg:hidden must win (utilities sit in a lower cascade layer). */
+	.icon-button {
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin-inline-end: -0.5rem;
 		border-radius: 999px;
+		color: var(--nav-fg);
+		transition: background-color 0.2s ease-out;
 	}
 
+	.icon-button:hover {
+		background: color-mix(in srgb, var(--color-scrim) 6%, transparent);
+	}
+
+	/* The menu: slides in from the right. Full screen on phones, a 500px panel from 640px. */
 	.menu {
-		inset: 4.5rem 1.25rem auto auto;
+		inset: 0 0 0 auto;
+		width: 100%;
+		max-width: none;
+		height: 100dvh;
+		max-height: none;
 		margin: 0;
-		min-width: 12rem;
-		padding: 0.5rem;
-		border: 1px solid var(--color-line);
-		border-radius: 1rem;
+		padding: 0;
+		border: 0;
 		background: var(--color-page);
 		color: var(--color-ink);
-		box-shadow: 0 24px 48px -24px rgb(31 32 31 / 0.35);
-		opacity: 0;
-		transform: translateY(-8px) scale(0.98);
-		transform-origin: top right;
+		transform: translateX(100%);
 		transition:
-			opacity 0.2s ease-out,
-			transform 0.3s var(--ease-out-expo),
-			overlay 0.3s allow-discrete,
-			display 0.3s allow-discrete;
+			transform 0.5s var(--ease-out-expo),
+			overlay 0.5s allow-discrete,
+			display 0.5s allow-discrete;
 	}
 
 	.menu:popover-open {
-		opacity: 1;
 		transform: none;
+	}
+
+	.menu::backdrop {
+		background: transparent;
+		transition:
+			background-color 0.4s ease-out,
+			overlay 0.5s allow-discrete,
+			display 0.5s allow-discrete;
+	}
+
+	.menu:popover-open::backdrop {
+		background: color-mix(in srgb, var(--color-scrim) 40%, transparent);
 	}
 
 	@starting-style {
 		.menu:popover-open {
-			opacity: 0;
-			transform: translateY(-8px) scale(0.98);
+			transform: translateX(100%);
+		}
+
+		.menu:popover-open::backdrop {
+			background: transparent;
+		}
+	}
+
+	@media (min-width: 640px) {
+		.menu {
+			width: min(100%, 500px);
+			box-shadow: -32px 0 64px -32px color-mix(in srgb, var(--color-scrim) 35%, transparent);
 		}
 	}
 
 	.menu-link {
-		display: block;
-		padding: 0.75rem 1rem;
-		border-radius: 0.625rem;
-		font: 600 1rem / 1.4 var(--font-heading);
+		display: flex;
+		align-items: baseline;
+		gap: 1rem;
+		padding-block: 0.375rem;
+		font: 300 clamp(2.25rem, 9vw, 3rem) / 1.15 var(--font-heading);
+		letter-spacing: -0.02em;
+		color: var(--color-ink);
+		transition: color 0.3s ease-out;
+		--nav-label-bold: 600;
 	}
 
-	.menu-link:hover,
+	.menu-link:hover :global(.nav-label .text),
+	.menu-link[aria-current='page'] :global(.nav-label .text) {
+		font-weight: 600;
+	}
+
 	.menu-link[aria-current='page'] {
-		background: var(--color-taupe-100);
-		color: var(--nav-accent);
+		color: var(--color-brand);
+	}
+
+	.menu-index {
+		min-width: 1.75rem;
+		font: 600 0.75rem / 1 var(--font-heading);
+		letter-spacing: 0.08em;
+		color: var(--color-ink-muted);
+	}
+
+	.menu-link[aria-current='page'] .menu-index {
+		color: var(--color-brand);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		:global(html:not([data-intro='seen']):has([data-hero])) .nav-item {
 			animation: nav-in var(--d-nav) var(--ease-out-expo) calc(var(--t-nav) + var(--i) * var(--t-nav-stagger)) both;
+		}
+
+		.menu:popover-open .menu-item {
+			animation: menu-item-in 0.6s var(--ease-out-expo) calc(120ms + var(--i) * 45ms) both;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-nav,
+		.menu,
+		.menu::backdrop {
+			transition: none;
+		}
+
+		.site-nav[data-scrolling]:not(:focus-within) {
+			transform: none;
 		}
 	}
 
@@ -163,6 +288,13 @@
 		from {
 			opacity: 0;
 			transform: translateY(-10px);
+		}
+	}
+
+	@keyframes menu-item-in {
+		from {
+			opacity: 0;
+			transform: translateX(32px);
 		}
 	}
 </style>

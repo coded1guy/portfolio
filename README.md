@@ -26,7 +26,7 @@ npm run test:e2e                 # end to end on the built site: intro, video, p
 npm run test:lighthouse          # Lighthouse mobile + desktop on the built site, reports in reports/
 ```
 
-- **Unit** (`src/**/*.test.ts`): the intro logic: timeline, dice faces, glide maths, boot script.
+- **Unit** (`src/**/*.test.ts`): the intro logic (timeline, dice faces, glide maths, boot script) and the nav's scroll state.
 - **Component** (`src/**/*.browser.test.ts`): each component rendered with the real stylesheet in Chrome (Vitest browser mode).
 - **End to end** (`tests/e2e/`): Playwright against `vite preview`, on a desktop and a phone profile, plus eight viewports from 360 to 1920 wide. Any console error or CSP violation fails a test.
 - **Lighthouse** (`scripts/lighthouse.ts`): a cold first visit, so the intro plays. The budgets are performance ≥ 95 and 100 for accessibility, best practices and SEO, taken from the median of 3 runs (`LH_RUNS` changes that).
@@ -42,9 +42,10 @@ src/
   lib/
     content/site.ts          every piece of copy and the nav, in one place
     intro/                   the landing intro: timeline (single source of timing), dice, glide, state
+    nav/scroll.ts            scroll state for the nav (scrolling? at the top?)
     components/
       hero/                  Hero → IntroCurtain, RoleTitle → Die, HeroBio, HeroPortrait → WatchButton
-      nav/SiteNav.svelte     floating transparent nav, popover menu on small screens
+      nav/                   SiteNav (hides while scrolling, glass when it stops; menu below 1024px), NavLabel
       video/VideoDialog.svelte  native <dialog> lightbox for "Watch who I am"
   routes/                    landing, section placeholders, error page
 scripts/                     build check and Lighthouse runner

@@ -38,7 +38,7 @@
 	.die {
 		position: relative;
 		display: block;
-		width: 6em; /* fits the longest word, "Integrations", so nothing jumps */
+		width: 3.75em; /* fits the longest word, "Software" (3.61em), so nothing jumps */
 		height: 1.05em;
 		perspective: 7em;
 	}

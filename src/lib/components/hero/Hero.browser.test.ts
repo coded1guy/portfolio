@@ -6,11 +6,12 @@ import { INTRO_KEY, introSeen } from '#lib/intro/state.ts';
 import { hero } from '#lib/content/site.ts';
 
 describe('Hero', () => {
-	it('renders the title, bio, location and portrait', async () => {
+	it('renders the title, bio and portrait', async () => {
 		const screen = await render(Hero, { onwatch: () => {} });
 		await expect.element(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
 		await expect.element(screen.getByText(hero.bio)).toBeVisible();
-		await expect.element(screen.getByText(hero.overline)).toBeInTheDocument();
+		// Location and experience live in the bio now, not in a separate line.
+		expect(hero.bio).toMatch(/Lagos, Nigeria, with 6\+ years in software/);
 		await expect.element(screen.getByRole('img', { name: hero.photoAlt })).toBeInTheDocument();
 	});
 

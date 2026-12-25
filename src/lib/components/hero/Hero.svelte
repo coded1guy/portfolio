@@ -32,8 +32,6 @@
 		'd-glide': t.glide.duration,
 		't-bio': t.bio.start,
 		'd-bio': t.bio.duration,
-		't-overline': t.overline.start,
-		'd-overline': t.overline.duration,
 		't-portrait': t.portrait.start,
 		'd-portrait': t.portrait.duration,
 		't-watch': t.watch.start,
@@ -57,7 +55,7 @@
 	>
 		<div class="relative @container lg:order-2">
 			<RoleTitle name={site.name} lead={hero.lead} sequence={roleSequence} />
-			<HeroBio bio={hero.bio} overline={hero.overline} />
+			<HeroBio bio={hero.bio} />
 		</div>
 
 		<HeroPortrait alt={hero.photoAlt} watch={hero.watch} {onwatch} class="lg:order-1" />

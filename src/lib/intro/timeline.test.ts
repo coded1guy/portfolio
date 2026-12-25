@@ -47,7 +47,7 @@ describe('timeline', () => {
 
 describe('rolls', () => {
 	it('starts each roll a hold after the one before ends', () => {
-		expect(rolls().map((roll) => roll.start)).toEqual([3400, 4040, 4700, 5380, 6100]);
+		expect(rolls().map((roll) => roll.start)).toEqual([3400, 4220, 5080]);
 		expect(rolls().map((roll) => roll.duration)).toEqual([...t.roll.steps]);
 	});
 
@@ -65,9 +65,9 @@ describe('rollEnd', () => {
 	});
 
 	it('adds up the finished rolls', () => {
-		expect(rollEnd(1)).toBe(3400 + 360);
-		expect(rollEnd(2)).toBe(3400 + 360 + 280 + 380);
-		expect(rollEnd(t.roll.steps.length)).toBe(6640);
+		expect(rollEnd(1)).toBe(3400 + 420);
+		expect(rollEnd(2)).toBe(3400 + 420 + 400 + 460);
+		expect(rollEnd(t.roll.steps.length)).toBe(5640);
 	});
 });
 
