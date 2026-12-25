@@ -6,6 +6,14 @@ import { navLinks } from '#lib/content/site.ts';
 
 const header = (screen: RenderResult<typeof SiteNav>) => screen.container.querySelector('header') as HTMLElement;
 const menu = () => document.getElementById('site-menu') as HTMLElement;
+/** Park the pointer low on the page, away from the nav (hovering the nav keeps it in view). */
+const pointerAway = async () => {
+	const spot = document.createElement('div');
+	spot.style.cssText = 'position:fixed;left:0;bottom:0;width:40px;height:40px';
+	document.body.append(spot);
+	await page.elementLocator(spot).hover();
+	spot.remove();
+};
 const menuButton = (screen: RenderResult<typeof SiteNav>) =>
 	page.elementLocator(screen.container.querySelector('header .icon-button') as HTMLElement);
 
@@ -103,6 +111,40 @@ describe('SiteNav', () => {
 		(nav.querySelector('a') as HTMLElement).focus();
 		window.scrollTo(0, 600);
 		await expect.poll(() => nav.dataset.scrolling).toBe('true');
+		expect(getComputedStyle(nav).transform).toBe('none');
+	});
+
+	it('steps aside when the reader goes quiet, and comes back when they move', async () => {
+		document.body.style.height = '4000px';
+		window.scrollTo(0, 600);
+		const screen = await render(SiteNav, { pathname: '/', idleMs: 1200 });
+		const nav = header(screen);
+		await expect.poll(() => nav.dataset.scrolling).toBeUndefined();
+		await pointerAway();
+
+		await expect.poll(() => nav.dataset.idle, { timeout: 3000 }).toBe('true');
+		await expect.poll(() => nav.getBoundingClientRect().bottom, { timeout: 3000 }).toBeLessThanOrEqual(0);
+
+		window.dispatchEvent(new PointerEvent('pointermove'));
+		await expect.poll(() => nav.dataset.idle).toBeUndefined();
+		await expect.poll(() => nav.getBoundingClientRect().top, { timeout: 3000 }).toBe(0);
+	});
+
+	it('stays in view when quiet at the top of the page', async () => {
+		const screen = await render(SiteNav, { pathname: '/', idleMs: 200 });
+		const nav = header(screen);
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		expect(nav.dataset.idle).toBeUndefined();
+		await expect.poll(() => Math.round(nav.getBoundingClientRect().top)).toBe(0);
+	});
+
+	it('stays in view when quiet if focus is inside it', async () => {
+		document.body.style.height = '4000px';
+		window.scrollTo(0, 600);
+		const screen = await render(SiteNav, { pathname: '/', idleMs: 200 });
+		const nav = header(screen);
+		(nav.querySelector('a') as HTMLElement).focus();
+		await expect.poll(() => nav.dataset.idle, { timeout: 2000 }).toBe('true');
 		expect(getComputedStyle(nav).transform).toBe('none');
 	});
 
