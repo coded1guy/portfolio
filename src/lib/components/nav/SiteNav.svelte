@@ -1,6 +1,8 @@
 <!--
 	Floating navigation. Transparent at the top of the page; it slides away
 	while the page scrolls and comes back on frosted glass once it stops.
+	Away from the top it also steps aside after `idleMs` with no activity, so
+	the reader can focus, and returns on any scroll, pointer move, tap or key.
 	On the landing page it fades in at the end of the intro. Below 1024px the
 	links move into a menu: full screen on phones, a 500px panel on tablets.
 	Colours come from --nav-fg / --nav-accent so a dark section can flip them.
@@ -14,12 +16,14 @@
 	import { navLinks, site } from '#lib/content/site.ts';
 	import { msVars } from '#lib/intro/css.ts';
 	import { timeline } from '#lib/intro/timeline.ts';
+	import { watchIdle } from '#lib/nav/idle.ts';
 	import { watchScroll, type ScrollState } from '#lib/nav/scroll.ts';
 
-	let { pathname }: { pathname: string } = $props();
+	let { pathname, idleMs = 5000 }: { pathname: string; idleMs?: number } = $props();
 
 	let menu: HTMLElement | undefined = $state();
 	let scroll: ScrollState = $state({ scrolling: false, atTop: true });
+	let idle = $state(false);
 
 	const intro = msVars({
 		't-nav': timeline.nav.start,
@@ -29,13 +33,21 @@
 
 	const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-	onMount(() => watchScroll({ onChange: (state) => (scroll = state) }));
+	onMount(() => {
+		const stopScroll = watchScroll({ onChange: (state) => (scroll = state) });
+		const stopIdle = watchIdle({ idleMs, onChange: (value) => (idle = value) });
+		return () => {
+			stopScroll();
+			stopIdle();
+		};
+	});
 </script>
 
 <header
 	class="site-nav fixed inset-x-0 top-0 z-50"
 	data-scrolling={scroll.scrolling || undefined}
 	data-glass={!scroll.atTop || undefined}
+	data-idle={(idle && !scroll.atTop) || undefined}
 	style={intro}
 >
 	<nav
@@ -110,6 +122,13 @@
 		transform: translateY(-100%);
 		transition-duration: 0.25s;
 		transition-timing-function: ease-in;
+	}
+
+	/* Quiet for a while: drift away slowly so it doesn't pull the eye, unless it's in use. */
+	.site-nav[data-idle]:not(:focus-within, :hover) {
+		transform: translateY(-100%);
+		transition-duration: 0.7s;
+		transition-timing-function: ease-in-out;
 	}
 
 	.site-nav[data-glass] {
@@ -279,7 +298,8 @@
 			transition: none;
 		}
 
-		.site-nav[data-scrolling]:not(:focus-within) {
+		.site-nav[data-scrolling]:not(:focus-within),
+		.site-nav[data-idle]:not(:focus-within, :hover) {
 			transform: none;
 		}
 	}

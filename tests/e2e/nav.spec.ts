@@ -30,4 +30,23 @@ test.describe('nav on scroll', () => {
 		await page.evaluate(() => window.scrollTo(0, 0));
 		await expect(header).not.toHaveAttribute('data-glass');
 	});
+
+	test('steps aside after 5 seconds of quiet, and returns on a tap', async ({ page }) => {
+		await gotoSettled(page);
+		const header = page.locator('header.site-nav');
+		await page.evaluate(() => window.scrollBy(0, 120));
+		await expect(header).toHaveAttribute('data-glass', 'true');
+		await expect(header).not.toHaveAttribute('data-scrolling');
+
+		// Not before about 5 seconds...
+		await page.waitForTimeout(3500);
+		await expect(header).not.toHaveAttribute('data-idle');
+		// ...then it goes, and moves off screen.
+		await expect(header).toHaveAttribute('data-idle', 'true', { timeout: 4000 });
+		await expect.poll(async () => (await header.boundingBox())?.y ?? 0).toBeLessThan(-40);
+
+		await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown')));
+		await expect(header).not.toHaveAttribute('data-idle');
+		await expect.poll(async () => (await header.boundingBox())?.y).toBe(0);
+	});
 });
