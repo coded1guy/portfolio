@@ -39,6 +39,18 @@ test.describe('responsive layout', () => {
 				expect(fits.right).toBeLessThanOrEqual(fits.column + 1);
 			});
 
+			test('the bio sits clearly below the title', async ({ page }) => {
+				await gotoSettled(page);
+				const gap = await page.evaluate(() => {
+					const dice = document.querySelector('h1 .dice') as HTMLElement;
+					const bio = document.querySelector('[data-hero] .bio') as HTMLElement;
+					return bio.getBoundingClientRect().top - dice.getBoundingClientRect().bottom;
+				});
+				// 28px on phones up to 40px on desktops.
+				expect(gap).toBeGreaterThanOrEqual(24);
+				expect(gap).toBeLessThanOrEqual(48);
+			});
+
 			test('the navigation is reachable', async ({ page }) => {
 				await gotoSettled(page);
 				const nav = page.getByRole('navigation', { name: 'Main' });
