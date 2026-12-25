@@ -1,0 +1,144 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
+import { render, type RenderResult } from 'vitest-browser-svelte';
+import SiteNav from './SiteNav.svelte';
+import { navLinks } from '#lib/content/site.ts';
+
+const header = (screen: RenderResult<typeof SiteNav>) => screen.container.querySelector('header') as HTMLElement;
+const menu = () => document.getElementById('site-menu') as HTMLElement;
+const menuButton = (screen: RenderResult<typeof SiteNav>) =>
+	page.elementLocator(screen.container.querySelector('header .icon-button') as HTMLElement);
+
+// Links would navigate the test frame away.
+const stay = (event: Event) => {
+	if (event.target instanceof Element && event.target.closest('a')) event.preventDefault();
+};
+beforeEach(() => document.addEventListener('click', stay));
+afterEach(() => {
+	document.removeEventListener('click', stay);
+	document.body.style.height = '';
+	window.scrollTo(0, 0);
+});
+
+describe('SiteNav', () => {
+	it('links home through the logo', async () => {
+		const screen = await render(SiteNav, { pathname: '/' });
+		await expect.element(screen.getByRole('link', { name: 'Emmanuel Olubiyi, home' }).first()).toHaveAttribute('href', '/');
+	});
+
+	it('shows every page, Home first, inline on wide screens', async () => {
+		await page.viewport(1280, 800);
+		const screen = await render(SiteNav, { pathname: '/' });
+		const nav = page.getByRole('navigation', { name: 'Main' });
+		expect(navLinks[0]).toEqual({ href: '/', label: 'Home' });
+		for (const link of navLinks) await expect.element(nav.getByRole('link', { name: link.label, exact: true })).toBeVisible();
+		await expect.element(menuButton(screen)).not.toBeVisible();
+	});
+
+	it('marks the current page, including pages inside a section', async () => {
+		await page.viewport(1280, 800);
+		const screen = await render(SiteNav, { pathname: '/writing/some-article' });
+		const current = screen.container.querySelectorAll('header [aria-current="page"]');
+		expect([...current].map((a) => a.getAttribute('href'))).toEqual(['/writing']);
+		expect(menu().querySelector('[aria-current="page"]')?.getAttribute('href')).toBe('/writing');
+	});
+
+	it('marks Home only on the landing page', async () => {
+		const landing = await render(SiteNav, { pathname: '/' });
+		expect(landing.container.querySelector('header [aria-current="page"]')?.getAttribute('href')).toBe('/');
+		await landing.unmount();
+
+		const work = await render(SiteNav, { pathname: '/work' });
+		expect(work.container.querySelector('header [aria-current="page"]')?.getAttribute('href')).toBe('/work');
+	});
+
+	it('does not mistake a longer path for a section', async () => {
+		const screen = await render(SiteNav, { pathname: '/workshop' });
+		expect(screen.container.querySelectorAll('header [aria-current]')).toHaveLength(0);
+	});
+
+	it('bolds a link on hover without moving its neighbours', async () => {
+		await page.viewport(1280, 800);
+		const screen = await render(SiteNav, { pathname: '/' });
+		// Measure with the real font, or its late arrival moves things instead.
+		await document.fonts.load('500 15px "Nunito Sans"');
+		await document.fonts.load('700 15px "Nunito Sans"');
+		const links = [...screen.container.querySelectorAll<HTMLElement>('header .nav-link')];
+		const work = links[1] as HTMLElement;
+		const label = work.querySelector('.nav-label .text') as HTMLElement;
+		const nextLeft = (links[2] as HTMLElement).getBoundingClientRect().left;
+
+		await page.elementLocator(work).hover();
+		await expect.poll(() => getComputedStyle(label).fontWeight).toBe('700');
+		expect((links[2] as HTMLElement).getBoundingClientRect().left).toBe(nextLeft);
+	});
+
+	it('hides while the page scrolls and comes back on glass when it stops', async () => {
+		document.body.style.height = '4000px';
+		const screen = await render(SiteNav, { pathname: '/' });
+		const nav = header(screen);
+		expect(nav.dataset.glass).toBeUndefined();
+
+		// Keep scrolling for a while, as a person would.
+		for (let y = 100; y <= 800; y += 50) {
+			window.scrollTo(0, y);
+			await new Promise((resolve) => setTimeout(resolve, 40));
+		}
+		expect(nav.dataset.scrolling).toBe('true');
+		expect(nav.getBoundingClientRect().bottom).toBeLessThanOrEqual(1);
+
+		await expect.poll(() => nav.dataset.scrolling).toBeUndefined();
+		expect(nav.dataset.glass).toBe('true');
+		expect(getComputedStyle(nav).backdropFilter).toContain('blur');
+		await expect.poll(() => nav.getBoundingClientRect().top).toBe(0);
+
+		window.scrollTo(0, 0);
+		await expect.poll(() => nav.dataset.glass).toBeUndefined();
+	});
+
+	it('stays put while scrolling if focus is inside it', async () => {
+		document.body.style.height = '4000px';
+		const screen = await render(SiteNav, { pathname: '/' });
+		const nav = header(screen);
+		(nav.querySelector('a') as HTMLElement).focus();
+		window.scrollTo(0, 600);
+		await expect.poll(() => nav.dataset.scrolling).toBe('true');
+		expect(getComputedStyle(nav).transform).toBe('none');
+	});
+
+	it('opens a full-screen menu on phones that closes after a pick', async () => {
+		await page.viewport(375, 812);
+		const screen = await render(SiteNav, { pathname: '/' });
+		const inline = screen.container.querySelector('.nav-link') as HTMLElement;
+		await expect.element(page.elementLocator(inline)).not.toBeVisible();
+
+		const button = menuButton(screen);
+		await expect.element(button).toHaveAccessibleName('Open menu');
+		await button.click();
+		expect(menu().matches(':popover-open')).toBe(true);
+		await expect.poll(() => menu().getBoundingClientRect().width).toBe(375);
+		expect(menu().getBoundingClientRect().height).toBe(812);
+
+		await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'About' }).click();
+		expect(menu().matches(':popover-open')).toBe(false);
+	});
+
+	it('opens a 500px panel on tablets, with a close button', async () => {
+		await page.viewport(820, 1180);
+		const screen = await render(SiteNav, { pathname: '/' });
+		await menuButton(screen).click();
+		await expect.poll(() => menu().getBoundingClientRect().width).toBe(500);
+		await expect.poll(() => menu().getBoundingClientRect().right).toBe(820);
+
+		await page.getByRole('button', { name: 'Close menu' }).click();
+		expect(menu().matches(':popover-open')).toBe(false);
+	});
+
+	it('locks the page behind the open menu', async () => {
+		await page.viewport(375, 812);
+		const screen = await render(SiteNav, { pathname: '/' });
+		await menuButton(screen).click();
+		expect(getComputedStyle(document.documentElement).overflow).toBe('hidden');
+		menu().hidePopover();
+	});
+});

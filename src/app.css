@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+/* Fonts: self-hosted, Latin subset. Nunito Sans is one variable file for weights 200–700. */
+@font-face {
+	font-family: 'Nunito Sans';
+	src: url('./lib/assets/fonts/nunito-sans-var-latin.woff2') format('woff2');
+	font-weight: 200 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Alef';
+	src: url('./lib/assets/fonts/alef-400-latin.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Only our colours: drop Tailwind's default palette. */
+@theme {
+	--color-*: initial;
+}
+
+/* Design tokens from the Penpot file ("core" and "semantic/light" sets). */
+@theme static {
+	--color-black: #000;
+	--color-snow-50: #fffbff;
+	--color-charcoal-600: #616160;
+	--color-charcoal-800: #343633;
+	--color-charcoal-900: #1f201f;
+	--color-taupe-100: #f0ebed;
+	--color-taupe-300: #d4cccc;
+	--color-taupe-500: #93867f;
+	--color-taupe-700: #5f5a55;
+	--color-amaranth-50: #f5e2eb;
+	--color-amaranth-100: #ebc9d6;
+	--color-amaranth-600: #a72350;
+	--color-amaranth-700: #990033;
+	--color-amaranth-800: #770028;
+	--color-sky-100: #e2f2ff;
+	--color-sky-500: #5cc8ff;
+	--color-sky-700: #1a6fa0;
+
+	--color-page: var(--color-snow-50);
+	--color-ink: var(--color-charcoal-800);
+	--color-ink-soft: var(--color-taupe-700);
+	--color-ink-muted: var(--color-taupe-500);
+	--color-line: var(--color-taupe-300);
+	--color-brand: var(--color-amaranth-700);
+	--color-brand-hover: var(--color-amaranth-600);
+	--color-brand-pressed: var(--color-amaranth-800);
+	--color-focus: var(--color-sky-700);
+	--color-scrim: var(--color-charcoal-900);
+
+	--font-sans: 'Alef', ui-sans-serif, system-ui, sans-serif;
+	--font-body: 'Alef', ui-sans-serif, system-ui, sans-serif;
+	--font-heading: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+	/* A quarter turn that overshoots a touch and clacks into place. */
+	--ease-roll: cubic-bezier(0.3, 1.4, 0.45, 1);
+}
+
+@layer base {
+	html {
+		color-scheme: light;
+		background: var(--color-page);
+		color: var(--color-ink);
+		font-family: var(--font-body);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	/* The wrapper in app.html. */
+	.app {
+		display: contents;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background: var(--color-amaranth-100);
+	}
+
+	/* No page scroll behind an open dialog or the menu. */
+	html:has(dialog[open]),
+	html:has(#site-menu:popover-open) {
+		overflow: hidden;
+	}
+}
