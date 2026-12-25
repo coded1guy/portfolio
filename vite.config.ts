@@ -1,8 +1,18 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import adapterStatic from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import type { Adapter } from '@sveltejs/kit';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
+
+/** CSP hashes for the inline scripts in src/app.html (the intro boot script). */
+function appHtmlScriptHashes(): `sha256-${string}`[] {
+	const html = fs.readFileSync('src/app.html', 'utf-8');
+	return [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+		([, code]) => `sha256-${createHash('sha256').update(code ?? '').digest('base64')}` as const
+	);
+}
 
 /**
  * Response headers for every path. Prerendered pages also carry a strict CSP
@@ -46,6 +56,7 @@ function adapter(): Adapter {
 
 export default defineConfig({
 	plugins: [
+		tailwindcss(),
 		sveltekit({
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
@@ -53,13 +64,13 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter(),
-			// Inline small stylesheets to save a request on first paint (hashed into the CSP).
-			inlineStyleThreshold: 4096,
+			// Inline the (small) stylesheets so first paint needs no extra request. Hashed into the CSP.
+			inlineStyleThreshold: 32_768,
 			csp: {
 				mode: 'hash',
 				directives: {
 					'default-src': ['self'],
-					'script-src': ['self'],
+					'script-src': ['self', ...appHtmlScriptHashes()],
 					'style-src': ['self'],
 					// <style> elements must be ours (Kit hashes the ones it inlines).
 					'style-src-elem': ['self'],

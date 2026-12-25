@@ -1,0 +1,40 @@
+import { expect, gotoSettled, test } from './fixtures.ts';
+import { navLinks, site } from '../../src/lib/content/site.ts';
+
+test.describe('pages', () => {
+	test('the landing page has its title, description and canonical link', async ({ page }) => {
+		await gotoSettled(page);
+		await expect(page).toHaveTitle(site.title);
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', site.description);
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${site.url}/`);
+	});
+
+	test('ships a strict Content Security Policy', async ({ page }) => {
+		await page.goto('/');
+		const csp = await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content');
+		expect(csp).toContain("default-src 'self'");
+		expect(csp).toContain("object-src 'none'");
+		expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+	});
+
+	for (const link of navLinks) {
+		test(`${link.label} is reachable from the nav`, async ({ page, isMobile }) => {
+			await gotoSettled(page);
+			if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+			await page.getByRole('link', { name: link.label, exact: true }).locator('visible=true').click();
+			await expect(page).toHaveURL(link.href);
+			await expect(page.getByRole('heading', { level: 1 })).toContainText(link.label);
+		});
+	}
+
+	test('an unknown page gets the 404', async ({ page, problems }) => {
+		const response = await page.goto('/no-such-page');
+		expect(response?.status()).toBe(404);
+		// The browser logs the 404 status itself; that one is expected.
+		const expected = problems.findIndex((p) => p.includes('status of 404'));
+		if (expected >= 0) problems.splice(expected, 1);
+		await expect(page.getByRole('heading', { level: 1 })).toContainText('404');
+		await page.getByRole('link', { name: 'Back to the start' }).click();
+		await expect(page).toHaveURL('/');
+	});
+});

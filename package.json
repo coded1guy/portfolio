@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"engines": {
-		"node": ">=22.17"
+		"node": ">=22.18"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.ts",
@@ -14,16 +14,31 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"test": "npm run check && npm run test:unit -- --coverage && npm run test:build && npm run test:e2e && npm run test:lighthouse",
+		"test:unit": "vitest run",
+		"test:watch": "vitest",
+		"test:e2e": "playwright test",
+		"test:build": "node scripts/build-check.ts",
+		"test:lighthouse": "node scripts/lighthouse.ts"
 	},
 	"devDependencies": {
+		"@playwright/test": "1.66.1",
 		"@sveltejs/adapter-static": "4.0.2",
 		"@sveltejs/kit": "3.7.0",
 		"@sveltejs/vite-plugin-svelte": "7.4.0",
+		"@tailwindcss/vite": "4.3.5",
 		"@types/node": "24.19.5",
+		"@vitest/browser-playwright": "5.1.2",
+		"@vitest/coverage-v8": "5.1.2",
+		"lighthouse": "13.9.1",
+		"playwright": "1.66.1",
 		"svelte": "5.63.0",
 		"svelte-check": "4.8.2",
+		"tailwindcss": "4.3.5",
 		"typescript": "6.0.3",
-		"vite": "8.4.6"
+		"vite": "8.4.6",
+		"vitest": "5.1.2",
+		"vitest-browser-svelte": "3.1.0"
 	}
 }

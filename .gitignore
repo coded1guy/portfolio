@@ -5,6 +5,13 @@ node_modules
 /build
 .vercel
 
+# Test output
+/coverage
+/reports
+/test-results
+/playwright-report
+/.vitest
+
 # Env
 .env
 .env.*
