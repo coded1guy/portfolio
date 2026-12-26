@@ -18,10 +18,10 @@ test.describe('technical review call to action', () => {
 		await expect(header).toHaveAttribute('data-surface', 'cornsilk');
 	});
 
-	test('"Contact us now" goes to the contact page', async ({ page }) => {
+	test('"Contact me now" goes to the contact page', async ({ page }) => {
 		await gotoSettled(page);
 		await page.locator('section.review').scrollIntoViewIfNeeded();
-		await page.getByRole('link', { name: 'Contact us now' }).click();
+		await page.getByRole('link', { name: 'Contact me now' }).click();
 		await expect(page).toHaveURL(/\/contact$/);
 	});
 });

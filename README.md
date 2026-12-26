@@ -66,7 +66,7 @@ One set of markup for every size. From 1024px it is a grid: each problem's row s
 
 ## The review call to action
 
-Between the problem section and services: "Need a technical review of your system?", three questions a review answers (environments, load, security) and one button, "Contact us now", to the contact page. Cornsilk, so it reads as its own section between the taupe above and the sky blue below (`data-surface="cornsilk"` for the nav). Copy left and questions right from 1024px, fitted to the screen; stacked below that. The copy rises in and the questions slide in from the right once it scrolls into view.
+Between the problem section and services: "Need a technical review of your system?", three questions a review answers (environments, load, security) and one button, "Contact me now", to the contact page. Cornsilk, so it reads as its own section between the taupe above and the sky blue below (`data-surface="cornsilk"` for the nav). Copy left and questions right from 1024px, fitted to the screen; stacked below that. The copy rises in and the questions slide in from the right once it scrolls into view.
 
 ## The services section
 

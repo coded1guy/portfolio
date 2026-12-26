@@ -21,7 +21,7 @@ describe('ReviewCta', () => {
 		await expect.element(screen.getByText(review.sub)).toBeVisible();
 		expect(screen.getByRole('heading', { level: 3 }).elements().map((h) => h.textContent)).toEqual(review.questions.map((q) => q.title));
 		await expect.element(screen.getByText(review.action.lead)).toBeVisible();
-		const button = screen.getByRole('link', { name: 'Contact us now' });
+		const button = screen.getByRole('link', { name: 'Contact me now' });
 		await expect.element(button).toHaveAttribute('href', '/contact');
 		expect(screen.getByRole('link').elements()).toHaveLength(1);
 	});

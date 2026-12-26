@@ -20,5 +20,5 @@ export const review = {
 			line: 'Versions, code patterns and data handling, checked against how attacks happen now.'
 		}
 	],
-	action: { lead: 'Contact us now to book a session.', label: 'Contact us now', href: '/contact' }
+	action: { lead: 'Contact me now to book a session.', label: 'Contact me now', href: '/contact' }
 } as const;
