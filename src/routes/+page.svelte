@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Hero from '#lib/components/hero/Hero.svelte';
 	import Problems from '#lib/components/problems/Problems.svelte';
+	import Services from '#lib/components/services/Services.svelte';
 	import VideoDialog from '#lib/components/video/VideoDialog.svelte';
 	import { site, video } from '#lib/content/site.ts';
 
@@ -20,6 +21,7 @@
 <main>
 	<Hero onwatch={() => player?.show()} />
 	<Problems />
+	<Services />
 </main>
 
 <VideoDialog bind:this={player} {...video} />

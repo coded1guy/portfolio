@@ -151,9 +151,13 @@
 		backdrop-filter: blur(18px) saturate(1.6);
 	}
 
-	/* Over a taupe section, the glass is taupe too. */
+	/* Over a tinted section, the glass takes the section's colour. */
 	.site-nav[data-glass][data-surface='muted'] {
 		background-color: color-mix(in srgb, var(--color-taupe-100) 72%, transparent);
+	}
+
+	.site-nav[data-glass][data-surface='sky'] {
+		background-color: color-mix(in srgb, var(--color-sky-100) 72%, transparent);
 	}
 
 	@supports not (backdrop-filter: blur(1px)) {
@@ -163,6 +167,10 @@
 
 		.site-nav[data-glass][data-surface='muted'] {
 			background-color: color-mix(in srgb, var(--color-taupe-100) 94%, transparent);
+		}
+
+		.site-nav[data-glass][data-surface='sky'] {
+			background-color: color-mix(in srgb, var(--color-sky-100) 94%, transparent);
 		}
 	}
 

@@ -60,6 +60,20 @@ test.describe('responsive layout', () => {
 				expect(overflow).toBeLessThanOrEqual(0);
 			});
 
+			test('the services lightbox never overflows sideways, and the page behind it stays put', async ({ page }) => {
+				await gotoSettled(page);
+				await page.locator('section.services').scrollIntoViewIfNeeded();
+				await page.locator('#service-card-1').click();
+				await expect(page.locator('#service-dialog')).toBeVisible();
+				const sizes = await page.evaluate(() => {
+					const panel = document.querySelector('#service-dialog .panel') as HTMLElement;
+					return { page: document.documentElement.scrollWidth - window.innerWidth, panel: panel.scrollWidth - panel.clientWidth, locked: getComputedStyle(document.documentElement).overflow };
+				});
+				expect(sizes.page).toBeLessThanOrEqual(0);
+				expect(sizes.panel).toBeLessThanOrEqual(0);
+				expect(sizes.locked).toBe('hidden');
+			});
+
 			test('the navigation is reachable', async ({ page }) => {
 				await gotoSettled(page);
 				const nav = page.getByRole('navigation', { name: 'Main' });
@@ -111,6 +125,22 @@ test.describe('responsive layout', () => {
 					expect(Math.round(fit.height)).toBe(size.height);
 					expect(fit.boardBottom).toBeLessThanOrEqual(size.height);
 					expect(fit.rowRight).toBeLessThan(fit.panelLeft);
+				});
+
+				test('the services section fits the screen, three cards across', async ({ page }) => {
+					await gotoSettled(page);
+					const section = page.locator('section.services');
+					await section.scrollIntoViewIfNeeded();
+					await expect(section).toHaveAttribute('data-revealed', 'true');
+					const fit = await section.evaluate((el) => {
+						const box = el.getBoundingClientRect();
+						const grid = (el.querySelector('.grid') as HTMLElement).getBoundingClientRect();
+						const tops = [...el.querySelectorAll('.card')].map((card) => Math.round(card.getBoundingClientRect().top));
+						return { height: box.height, gridBottom: grid.bottom - box.top, firstRow: tops.filter((t) => t === tops[0]).length };
+					});
+					expect(Math.round(fit.height)).toBe(size.height);
+					expect(fit.gridBottom).toBeLessThanOrEqual(size.height);
+					expect(fit.firstRow).toBe(3);
 				});
 
 				test('the photo sits left of the copy', async ({ page }) => {
