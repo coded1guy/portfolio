@@ -124,8 +124,8 @@ describe('SiteNav', () => {
 		muted.remove();
 	});
 
-	it('turns sky blue over the services section, taupe over the problem section', async () => {
-		document.body.style.height = '4000px';
+	it('turns taupe over the problem section, cornsilk over the review, sky blue over services and amaranth over the booking aside', async () => {
+		document.body.style.height = '6000px';
 		const add = (surface: string, top: number) => {
 			const el = document.createElement('div');
 			el.dataset.surface = surface;
@@ -134,7 +134,9 @@ describe('SiteNav', () => {
 			return el;
 		};
 		const muted = add('muted', 500);
-		const sky = add('sky', 1500);
+		const cornsilk = add('cornsilk', 1500);
+		const sky = add('sky', 2500);
+		const amaranth = add('amaranth', 3500);
 		const screen = await render(SiteNav, { pathname: '/' });
 		const nav = header(screen);
 
@@ -142,10 +144,20 @@ describe('SiteNav', () => {
 		await expect.poll(() => nav.dataset.surface).toBe('muted');
 		const taupe = getComputedStyle(nav).backgroundColor;
 		window.scrollTo(0, 1800);
-		await expect.poll(() => nav.dataset.surface).toBe('sky');
+		await expect.poll(() => nav.dataset.surface).toBe('cornsilk');
 		await expect.poll(() => getComputedStyle(nav).backgroundColor).not.toBe(taupe);
+		const yellow = getComputedStyle(nav).backgroundColor;
+		window.scrollTo(0, 2800);
+		await expect.poll(() => nav.dataset.surface).toBe('sky');
+		await expect.poll(() => getComputedStyle(nav).backgroundColor).not.toBe(yellow);
+		const blue = getComputedStyle(nav).backgroundColor;
+		window.scrollTo(0, 3800);
+		await expect.poll(() => nav.dataset.surface).toBe('amaranth');
+		await expect.poll(() => getComputedStyle(nav).backgroundColor).not.toBe(blue);
 		muted.remove();
+		cornsilk.remove();
 		sky.remove();
+		amaranth.remove();
 	});
 
 	it('stays put while scrolling if focus is inside it', async () => {

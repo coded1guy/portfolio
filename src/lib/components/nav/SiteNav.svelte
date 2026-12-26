@@ -160,6 +160,14 @@
 		background-color: color-mix(in srgb, var(--color-sky-100) 72%, transparent);
 	}
 
+	.site-nav[data-glass][data-surface='cornsilk'] {
+		background-color: color-mix(in srgb, var(--color-cornsilk-100) 72%, transparent);
+	}
+
+	.site-nav[data-glass][data-surface='amaranth'] {
+		background-color: color-mix(in srgb, var(--color-amaranth-50) 72%, transparent);
+	}
+
 	@supports not (backdrop-filter: blur(1px)) {
 		.site-nav[data-glass] {
 			background-color: color-mix(in srgb, var(--color-page) 94%, transparent);
@@ -171,6 +179,14 @@
 
 		.site-nav[data-glass][data-surface='sky'] {
 			background-color: color-mix(in srgb, var(--color-sky-100) 94%, transparent);
+		}
+
+		.site-nav[data-glass][data-surface='cornsilk'] {
+			background-color: color-mix(in srgb, var(--color-cornsilk-100) 94%, transparent);
+		}
+
+		.site-nav[data-glass][data-surface='amaranth'] {
+			background-color: color-mix(in srgb, var(--color-amaranth-50) 94%, transparent);
 		}
 	}
 

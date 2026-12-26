@@ -60,6 +60,24 @@ test.describe('responsive layout', () => {
 				expect(overflow).toBeLessThanOrEqual(0);
 			});
 
+			test('the review call to action never overflows sideways, even while it plays in', async ({ page }) => {
+				await gotoSettled(page);
+				await page.locator('section.review').scrollIntoViewIfNeeded();
+				await expect(page.locator('section.review')).toHaveAttribute('data-revealed', 'true');
+				// Mid-entrance, while the questions are still sliding in.
+				await page.waitForTimeout(150);
+				const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+				expect(overflow).toBeLessThanOrEqual(0);
+			});
+
+			test('the booking aside never overflows sideways, turning ring and all', async ({ page }) => {
+				await gotoSettled(page);
+				await page.locator('aside.talk').scrollIntoViewIfNeeded();
+				await expect(page.locator('aside.talk')).toHaveAttribute('data-revealed', 'true');
+				const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+				expect(overflow).toBeLessThanOrEqual(0);
+			});
+
 			test('the services lightbox never overflows sideways, and the page behind it stays put', async ({ page }) => {
 				await gotoSettled(page);
 				await page.locator('section.services').scrollIntoViewIfNeeded();
@@ -125,6 +143,22 @@ test.describe('responsive layout', () => {
 					expect(Math.round(fit.height)).toBe(size.height);
 					expect(fit.boardBottom).toBeLessThanOrEqual(size.height);
 					expect(fit.rowRight).toBeLessThan(fit.panelLeft);
+				});
+
+				test('the review call to action fits the screen, questions beside the copy', async ({ page }) => {
+					await gotoSettled(page);
+					const section = page.locator('section.review');
+					await section.scrollIntoViewIfNeeded();
+					await expect(section).toHaveAttribute('data-revealed', 'true');
+					const fit = await section.evaluate((el) => {
+						const box = el.getBoundingClientRect();
+						const copy = (el.querySelector('.copy') as HTMLElement).getBoundingClientRect();
+						const questions = (el.querySelector('.questions') as HTMLElement).getBoundingClientRect();
+						return { height: box.height, bottom: Math.max(copy.bottom, questions.bottom) - box.top, copyRight: copy.right, questionsLeft: questions.left };
+					});
+					expect(Math.round(fit.height)).toBe(size.height);
+					expect(fit.bottom).toBeLessThanOrEqual(size.height);
+					expect(fit.copyRight).toBeLessThan(fit.questionsLeft);
 				});
 
 				test('the services section fits the screen, three cards across', async ({ page }) => {

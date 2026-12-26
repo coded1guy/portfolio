@@ -156,7 +156,6 @@
 		border-radius: 1.25rem;
 		background: #fff;
 		text-align: left;
-		cursor: pointer;
 		transition:
 			transform 0.45s var(--ease-out-expo),
 			box-shadow 0.45s var(--ease-out-expo),
