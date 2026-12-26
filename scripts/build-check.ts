@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { sections } from '../src/lib/content/site.ts';
+import { resume, sections } from '../src/lib/content/site.ts';
 
 const OUT = 'build';
 const KB = 1024;
@@ -47,6 +47,9 @@ for (const line of warnings) fail(`build output: ${line.trim()}`);
 // 2. Every page is there.
 const expected = ['index.html', '404.html', 'robots.txt', ...sections.map((section) => `${section}.html`)];
 for (const file of expected) if (!fs.existsSync(path.join(OUT, file))) fail(`missing ${file}`);
+
+// The resume buttons only show once `resume.href` is set: the file must ship with them.
+if (resume.href && !fs.existsSync(path.join(OUT, resume.href))) fail(`resume.href is ${resume.href}, but there is no such file: put the PDF in static/`);
 
 // 3. Every page carries the CSP, with no inline-script escape hatch.
 for (const file of expected.filter((f) => f.endsWith('.html'))) {

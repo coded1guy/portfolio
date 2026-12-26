@@ -21,12 +21,15 @@ test.describe('pages', () => {
 	const openNav = async (page: Page, isMobile: boolean) => {
 		if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
 	};
+	/** The nav's own link, not the footer's copy of it. */
+	const navLink = (page: Page, isMobile: boolean, name: string) =>
+		page.getByRole('navigation', { name: isMobile ? 'Menu' : 'Main' }).getByRole('link', { name, exact: true });
 
 	for (const link of navLinks.filter((l) => l.href !== '/')) {
 		test(`${link.label} is reachable from the nav`, async ({ page, isMobile }) => {
 			await gotoSettled(page);
 			await openNav(page, isMobile);
-			await page.getByRole('link', { name: link.label, exact: true }).locator('visible=true').click();
+			await navLink(page, isMobile, link.label).click();
 			await expect(page).toHaveURL(link.href);
 			await expect(page.getByRole('heading', { level: 1 })).toContainText(link.label);
 		});
@@ -35,10 +38,10 @@ test.describe('pages', () => {
 	test('Home leads back to the landing page and is marked as current there', async ({ page, isMobile }) => {
 		await gotoSettled(page, '/work');
 		await openNav(page, isMobile);
-		await page.getByRole('link', { name: 'Home', exact: true }).locator('visible=true').click();
+		await navLink(page, isMobile, 'Home').click();
 		await expect(page).toHaveURL('/');
 		await openNav(page, isMobile);
-		await expect(page.getByRole('link', { name: 'Home', exact: true }).locator('visible=true')).toHaveAttribute('aria-current', 'page');
+		await expect(navLink(page, isMobile, 'Home')).toHaveAttribute('aria-current', 'page');
 	});
 
 	test('the menu locks the page and closes with Escape', async ({ page, isMobile }) => {

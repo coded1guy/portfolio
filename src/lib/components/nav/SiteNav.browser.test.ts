@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-svelte';
 import SiteNav from './SiteNav.svelte';
-import { navLinks } from '#lib/content/site.ts';
+import { navLinks, resume } from '#lib/content/site.ts';
 
 const header = (screen: RenderResult<typeof SiteNav>) => screen.container.querySelector('header') as HTMLElement;
 const menu = () => document.getElementById('site-menu') as HTMLElement;
@@ -218,6 +218,35 @@ describe('SiteNav', () => {
 		expect(menu().getBoundingClientRect().height).toBe(812);
 
 		await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'About' }).click();
+		expect(menu().matches(':popover-open')).toBe(false);
+	});
+
+	it('has no resume button until the PDF is added', async () => {
+		await page.viewport(1280, 800);
+		expect(resume.href).toBeUndefined();
+		const screen = await render(SiteNav, { pathname: '/' });
+		expect(screen.container.querySelector('.resume-pill')).toBeNull();
+		expect(document.querySelector('.menu-resume')).toBeNull();
+	});
+
+	it('offers the resume after the links on wide screens, and at the foot of the phone menu', async () => {
+		const withFile = { ...resume, href: '/resume.pdf' };
+		await page.viewport(1280, 800);
+		const screen = await render(SiteNav, { pathname: '/', resume: withFile });
+		const pill = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: `${resume.navLabel} (PDF)` });
+		await expect.element(pill).toBeVisible();
+		await expect.element(pill).toHaveAttribute('href', '/resume.pdf');
+		await expect.element(pill).toHaveAttribute('download', resume.file);
+		const contact = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact', exact: true });
+		expect(pill.element().getBoundingClientRect().left).toBeGreaterThan(contact.element().getBoundingClientRect().right);
+		expect(getComputedStyle(pill.element()).cursor).toBe('pointer');
+
+		await page.viewport(375, 812);
+		await menuButton(screen).click();
+		const inMenu = page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: `${resume.label} (PDF)` });
+		await expect.element(inMenu).toBeVisible();
+		await expect.poll(() => Math.round(inMenu.element().getBoundingClientRect().bottom)).toBeGreaterThan(812 - 60);
+		await inMenu.click();
 		expect(menu().matches(':popover-open')).toBe(false);
 	});
 
