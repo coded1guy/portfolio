@@ -11,7 +11,7 @@ test.describe('technical review call to action', () => {
 		await expect(section).toHaveAttribute('data-armed', 'true');
 		await section.scrollIntoViewIfNeeded();
 		await expect(section).toHaveAttribute('data-revealed', 'true');
-		await expect(page.getByRole('heading', { level: 2, name: 'Need a technical review of your system?' })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 2, name: 'Need a technical review or a plan for your system?' })).toBeVisible();
 
 		const header = page.locator('header.site-nav');
 		await expect(header).not.toHaveAttribute('data-scrolling');

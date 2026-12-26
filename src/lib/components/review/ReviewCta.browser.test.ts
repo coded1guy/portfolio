@@ -15,11 +15,12 @@ afterEach(() => {
 });
 
 describe('ReviewCta', () => {
-	it('asks the question, lists what a review answers, and offers one way to book', async () => {
+	it('asks the question, lists what a review answers and what planning covers, and offers one way to book', async () => {
 		const screen = await render(ReviewCta);
 		await expect.element(screen.getByRole('heading', { level: 2, name: review.headline })).toBeVisible();
 		await expect.element(screen.getByText(review.sub)).toBeVisible();
-		expect(screen.getByRole('heading', { level: 3 }).elements().map((h) => h.textContent)).toEqual(review.questions.map((q) => q.title));
+		expect(screen.getByRole('heading', { level: 3 }).elements().map((h) => h.textContent)).toEqual([...review.questions.map((q) => q.title), review.plan.title]);
+		await expect.element(screen.getByText(review.plan.line)).toBeVisible();
 		await expect.element(screen.getByText(review.action.lead)).toBeVisible();
 		const button = screen.getByRole('link', { name: 'Contact me now' });
 		await expect.element(button).toHaveAttribute('href', '/contact');
@@ -38,6 +39,15 @@ describe('ReviewCta', () => {
 		await page.viewport(390, 844);
 		const screen = await render(ReviewCta);
 		expect(box(screen, '.questions').top).toBeGreaterThan(box(screen, '.copy').bottom);
+	});
+
+	it('sets the planning card apart from the review questions', async () => {
+		const screen = await render(ReviewCta);
+		const cards = [...screen.container.querySelectorAll('.question')] as HTMLElement[];
+		expect(cards.at(-1)?.classList.contains('plan')).toBe(true);
+		expect(cards.at(-1)?.querySelector('.num')?.textContent).toBe('04');
+		const fill = (el: HTMLElement | undefined) => getComputedStyle(el as HTMLElement).backgroundColor;
+		expect(fill(cards.at(-1))).not.toBe(fill(cards[0]));
 	});
 
 	describe('entrance', () => {
