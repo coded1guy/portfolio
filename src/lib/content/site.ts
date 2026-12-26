@@ -10,10 +10,9 @@ export const site = {
 
 export const navLinks = [
 	{ href: '/', label: 'Home' },
+	{ href: '/about', label: 'About' },
 	{ href: '/work', label: 'Work' },
 	{ href: '/writing', label: 'Writing' },
-	{ href: '/about', label: 'About' },
-	{ href: '/now', label: 'Now' },
 	{ href: '/contact', label: 'Contact' }
 ] as const;
 
