@@ -15,14 +15,19 @@ const KB = 1024;
 
 /** Gzipped bytes, which is what visitors download. */
 const budgets = {
-	/** Every script in the build, all pages together. */
-	js: 60 * KB,
+	/**
+	 * Every script in the build, all pages together. Raised from 60 KB with the
+	 * experience section: most of the growth is its copy, which the page needs in
+	 * its script to swap the card.
+	 */
+	js: 66 * KB,
 	/**
 	 * The landing page document, including its inlined CSS (inlined so first paint
 	 * needs no stylesheet request). Raised from 20 KB when the services section
-	 * landed: each landing section adds markup and CSS.
+	 * landed, and from 24 KB with the experience section: each landing section
+	 * adds markup and CSS.
 	 */
-	html: 24 * KB,
+	html: 30 * KB,
 	/** Both fonts. */
 	fonts: 35 * KB,
 	/** Any single image. */

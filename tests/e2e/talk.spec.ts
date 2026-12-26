@@ -12,8 +12,14 @@ test.describe('booking aside', () => {
 		await expect(aside).toHaveAttribute('data-revealed', 'true');
 		await expect(page.getByRole('heading', { level: 2, name: 'Want to talk more about my services?' })).toBeVisible();
 
-		// It's the last block for now, so it never reaches the nav; it still asks for amaranth glass (tested in SiteNav).
-		await expect(aside).toHaveAttribute('data-surface', 'amaranth');
+		// With the aside under the nav, the glass takes its tint.
+		await page.evaluate(() => {
+			const el = document.querySelector('aside.talk') as HTMLElement;
+			window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 20, behavior: 'instant' });
+		});
+		const header = page.locator('header.site-nav');
+		await expect(header).not.toHaveAttribute('data-scrolling');
+		await expect(header).toHaveAttribute('data-surface', 'amaranth');
 	});
 
 	test('"Book an appointment" goes to the contact page', async ({ page }) => {

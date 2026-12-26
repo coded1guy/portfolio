@@ -78,6 +78,19 @@ test.describe('responsive layout', () => {
 				expect(overflow).toBeLessThanOrEqual(0);
 			});
 
+			test('the experience section never overflows sideways, at the first stop or the last', async ({ page }) => {
+				await gotoSettled(page);
+				const section = page.locator('section#experience');
+				await section.scrollIntoViewIfNeeded();
+				await expect(section).toHaveAttribute('data-revealed', 'true');
+				for (const n of [1, 7]) {
+					await page.locator(`#stop-${n}`).click();
+					await expect(page.locator(`#stop-${n}`)).toHaveAttribute('aria-selected', 'true');
+					const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+					expect(overflow, `at stop ${n}`).toBeLessThanOrEqual(0);
+				}
+			});
+
 			test('the services lightbox never overflows sideways, and the page behind it stays put', async ({ page }) => {
 				await gotoSettled(page);
 				await page.locator('section.services').scrollIntoViewIfNeeded();
@@ -159,6 +172,25 @@ test.describe('responsive layout', () => {
 					expect(Math.round(fit.height)).toBe(size.height);
 					expect(fit.bottom).toBeLessThanOrEqual(size.height);
 					expect(fit.copyRight).toBeLessThan(fit.questionsLeft);
+				});
+
+				test('the experience section fits the screen at every stop, rail and card included', async ({ page }) => {
+					await gotoSettled(page);
+					for (let n = 1; n <= 7; n++) {
+						await page.evaluate((n) => {
+							const pin = document.querySelector('#experience .pin') as HTMLElement;
+							const rect = pin.getBoundingClientRect();
+							window.scrollTo({ top: rect.top + scrollY + ((n - 1) / 6) * (rect.height - innerHeight), behavior: 'instant' });
+						}, n);
+						await expect(page.locator(`#stop-${n}`)).toHaveAttribute('aria-selected', 'true');
+						const fit = await page.evaluate(() => {
+							const q = (s: string) => (document.querySelector(`#experience ${s}`) as HTMLElement).getBoundingClientRect();
+							return { stage: q('.stage').top, card: q('.card').bottom, rail: q('.view').height };
+						});
+						expect(Math.round(fit.stage), `stop ${n} pinned`).toBe(0);
+						expect(fit.card, `stop ${n}`).toBeLessThanOrEqual(size.height);
+						expect(fit.rail).toBeGreaterThan(100);
+					}
 				});
 
 				test('the services section fits the screen, three cards across', async ({ page }) => {

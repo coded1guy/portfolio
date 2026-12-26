@@ -40,10 +40,11 @@ All of this is dev-only: none of it ends up in the build.
 src/
   app.html, app.css          document shell, boot script, design tokens (Tailwind v4 @theme)
   lib/
-    content/                 copy: site.ts (hero, nav), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside)
+    content/                 copy: site.ts (hero, nav), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside), experience.ts (the roles)
     intro/                   the landing intro: timeline (single source of timing), dice, glide, state
     nav/                     for the nav: scroll state, idle timer, the surface under it (for its tint)
     problems/cycle.ts        wrap-around stepping and arrow-key targets for the problem list
+    experience/walk.ts       scroll position ↔ active stop for the pinned experience walk, rail offset, rail keys
     components/
       hero/                  Hero → IntroCurtain, RoleTitle → Die, HeroBio, HeroPortrait → WatchButton
       nav/                   SiteNav (hides while scrolling, glass when it stops; menu below 1024px), NavLabel
@@ -51,6 +52,7 @@ src/
       review/ReviewCta.svelte   the technical review call to action, between the problem section and services
       cta/CtaLink.svelte     the brand call-to-action pill, shared by the review and booking calls to action
       talk/TalkCta.svelte    the booking aside after services
+      experience/Experience.svelte  the roles, earliest to latest: a rail of tabs and a card
       services/              Services → ServiceDialog: card grid, and a <dialog> lightbox (a sheet on phones)
       video/VideoDialog.svelte  native <dialog> lightbox for "Watch who I am"
   routes/                    landing, section placeholders, error page
@@ -79,6 +81,12 @@ Six cards on sky 100, a hard change from the problem section's taupe so the new 
 After services: "Want to talk more about my services? Book an appointment with me today." and a **Book an appointment** button to the contact page. An `<aside>`, and a short band rather than a full screen, on amaranth 50 (`data-surface="amaranth"`), with a faint dashed ring turning slowly in the corner as a nod to the gears in the logo. Words left and button right from 1024px; stacked below.
 
 Everything you can click shows the pointer: a base rule in `app.css` covers links, buttons, `[role="button"]`, `summary`, `label[for]` and `select` (Tailwind's preflight leaves buttons on the arrow), and an e2e test checks every visible one on the page.
+
+## The experience section
+
+After the booking aside: "Six years, earliest to latest.", a line on how I work, then a rail of seven roles and a card for the active one. The card opens with one plain-words line on the difference it made, then What I handled (responsibilities, not just tech), Impact (numbers where the content pack has them, words where it doesn't) and Skills. "Along the way" follows below. The stops are tabs and the card is their panel (arrow keys, Home and End).
+
+From 1024px the section is pinned: it is tall, its stage sticks, and the scroll position picks the stop (`walk.ts`). The buttons, the stops and the left and right arrow keys (while it fills the screen) scroll the page to a stop, so scroll and state never disagree. The rail slides so the active stop sits a third of the way in, running off both edges under a fade. Every stop fits 1024×768, 1280×720, 1440×900 and 1920×1080. Below 1024px it isn't pinned: the rail scrolls sideways and a tap opens a stop. Page background with a pink card, so it reads apart from the deeper pink aside above (`data-surface="page"`).
 
 ## Decisions
 
