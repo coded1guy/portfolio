@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-svelte';
 import Experience from './Experience.svelte';
@@ -173,6 +173,30 @@ describe('Experience', () => {
 			expect(selected()).toBe(5);
 			// It stays on the chosen stop while the page scrolls past the ones between.
 			await expect.poll(selected, { timeout: 3000 }).toBe(5);
+		});
+
+		it('holds the chosen stop through a slow scroll, until the page gets there', async () => {
+			await page.viewport(1440, 900);
+			const screen = await render(Experience);
+			scrollToStop(screen, 1);
+			await new Promise(requestAnimationFrame);
+			const seen: number[] = [];
+			const watch = () => seen.push(selected());
+			addEventListener('scroll', watch);
+			await tab(7).click();
+			// Two seconds have gone by mid-scroll, as on a slow phone or a busy laptop.
+			const now = performance.now.bind(performance);
+			const late = vi.spyOn(performance, 'now').mockImplementation(() => now() + 2000);
+			try {
+				await expect.poll(() => scrollY, { timeout: 4000 }).toBeGreaterThan(pin(screen).offsetTop + 5 * innerHeight * 0.5 - 2);
+				await new Promise((done) => setTimeout(done, 100));
+				expect(seen.length).toBeGreaterThan(0);
+				expect(new Set(seen)).toEqual(new Set([7]));
+				expect(selected()).toBe(7);
+			} finally {
+				late.mockRestore();
+				removeEventListener('scroll', watch);
+			}
 		});
 
 		it('walks the rail with the left and right arrow keys while it fills the screen', async () => {

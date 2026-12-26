@@ -13,6 +13,14 @@ async function scrollToStop(page: Page, n: number) {
 
 const selected = (page: Page) => page.locator('#experience [role="tab"][aria-selected="true"]');
 
+/**
+ * Waits for the section's entrance and card swap to finish. A click while the
+ * buttons are still sliding in makes Playwright scroll the pinned button into
+ * view, which nudges the page back a stop before the click lands.
+ */
+const settled = (page: Page) =>
+	page.waitForFunction(() => (document.querySelector('#experience') as HTMLElement).getAnimations({ subtree: true }).every((a) => a.playState !== 'running'));
+
 test.describe('experience', () => {
 	test('follows the booking aside, plays in, and asks the nav for the plain page glass', async ({ page }) => {
 		await gotoSettled(page);
@@ -40,6 +48,7 @@ test.describe('experience', () => {
 		await scrollToStop(page, 5);
 		await expect(selected(page)).toHaveId('stop-5');
 		await expect(page.getByRole('tabpanel')).toContainText('A safety platform for the police and the public');
+		await settled(page);
 
 		const before = await page.evaluate(() => scrollY);
 		await page.getByRole('button', { name: 'Next role' }).click();
