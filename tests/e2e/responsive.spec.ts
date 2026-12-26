@@ -100,6 +100,23 @@ test.describe('responsive layout', () => {
 				expect(overflow).toBeLessThanOrEqual(0);
 			});
 
+			test('the work with me aside never overflows sideways, and stays a short band with two clean lines on desktops', async ({ page }) => {
+				await gotoSettled(page);
+				const aside = page.locator('aside.work');
+				await aside.scrollIntoViewIfNeeded();
+				await expect(aside).toHaveAttribute('data-revealed', 'true');
+				const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+				expect(overflow).toBeLessThanOrEqual(0);
+				if (size.width < 1024) return;
+				expect((await aside.boundingBox())!.height).toBeLessThan(600);
+				// Each of the two lines stays on one line beside the button ("Tell me…" starts the second).
+				const lines = await aside.evaluate((el) => {
+					const tall = parseFloat(getComputedStyle(el.querySelector('.lines') as HTMLElement).lineHeight) * 1.5;
+					return [...el.querySelectorAll<HTMLElement>('.line')].map((line) => line.getBoundingClientRect().height < tall);
+				});
+				expect(lines).toEqual([true, true]);
+			});
+
 			test('the footer never overflows sideways, and my name spans its content width', async ({ page }) => {
 				await gotoSettled(page);
 				await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
