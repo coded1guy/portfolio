@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import ArrowIcon from '#lib/components/icons/ArrowIcon.svelte';
+	import CtaLink from '#lib/components/cta/CtaLink.svelte';
 	import { review } from '#lib/content/review.ts';
 
 	let section: HTMLElement;
@@ -52,10 +52,7 @@
 			<p class="sub reveal" style:--d={2}>{review.sub}</p>
 			<div class="action reveal" style:--d={3}>
 				<p class="lead">{review.action.lead}</p>
-				<a class="button" href={review.action.href}>
-					{review.action.label}
-					<ArrowIcon class="size-[1.125rem]" />
-				</a>
+				<CtaLink href={review.action.href} label={review.action.label} />
 			</div>
 		</div>
 
@@ -128,42 +125,6 @@
 	.lead {
 		font: 700 1rem / 1.4 var(--font-heading);
 		color: var(--color-ink);
-	}
-
-	.button {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 1rem 1.625rem;
-		border-radius: 999px;
-		background: var(--color-brand);
-		font: 700 1.0625rem / 1.2 var(--font-heading);
-		color: var(--color-page);
-		box-shadow: 0 14px 30px -18px rgb(153 0 51 / 0.7);
-		transition:
-			background-color 0.2s,
-			transform 0.4s var(--ease-out-expo),
-			box-shadow 0.4s var(--ease-out-expo);
-	}
-
-	.button:hover {
-		background: var(--color-brand-hover);
-		transform: translateY(-2px);
-		box-shadow: 0 20px 36px -18px rgb(153 0 51 / 0.75);
-	}
-
-	.button:active {
-		background: var(--color-brand-pressed);
-		transform: translateY(0) scale(0.98);
-		transition-duration: 0.15s;
-	}
-
-	.button :global(svg) {
-		transition: transform 0.4s var(--ease-out-expo);
-	}
-
-	.button:hover :global(svg) {
-		transform: translateX(4px);
 	}
 
 	.questions {
@@ -296,16 +257,6 @@
 		.reveal,
 		.question {
 			animation: none !important;
-		}
-
-		.button,
-		.button :global(svg) {
-			transition: none;
-		}
-
-		.button:hover,
-		.button:hover :global(svg) {
-			transform: none;
 		}
 	}
 </style>

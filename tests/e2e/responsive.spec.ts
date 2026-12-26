@@ -70,6 +70,14 @@ test.describe('responsive layout', () => {
 				expect(overflow).toBeLessThanOrEqual(0);
 			});
 
+			test('the booking aside never overflows sideways, turning ring and all', async ({ page }) => {
+				await gotoSettled(page);
+				await page.locator('aside.talk').scrollIntoViewIfNeeded();
+				await expect(page.locator('aside.talk')).toHaveAttribute('data-revealed', 'true');
+				const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+				expect(overflow).toBeLessThanOrEqual(0);
+			});
+
 			test('the services lightbox never overflows sideways, and the page behind it stays put', async ({ page }) => {
 				await gotoSettled(page);
 				await page.locator('section.services').scrollIntoViewIfNeeded();

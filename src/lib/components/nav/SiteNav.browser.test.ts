@@ -124,8 +124,8 @@ describe('SiteNav', () => {
 		muted.remove();
 	});
 
-	it('turns taupe over the problem section, cornsilk over the review and sky blue over services', async () => {
-		document.body.style.height = '5000px';
+	it('turns taupe over the problem section, cornsilk over the review, sky blue over services and amaranth over the booking aside', async () => {
+		document.body.style.height = '6000px';
 		const add = (surface: string, top: number) => {
 			const el = document.createElement('div');
 			el.dataset.surface = surface;
@@ -136,6 +136,7 @@ describe('SiteNav', () => {
 		const muted = add('muted', 500);
 		const cornsilk = add('cornsilk', 1500);
 		const sky = add('sky', 2500);
+		const amaranth = add('amaranth', 3500);
 		const screen = await render(SiteNav, { pathname: '/' });
 		const nav = header(screen);
 
@@ -149,9 +150,14 @@ describe('SiteNav', () => {
 		window.scrollTo(0, 2800);
 		await expect.poll(() => nav.dataset.surface).toBe('sky');
 		await expect.poll(() => getComputedStyle(nav).backgroundColor).not.toBe(yellow);
+		const blue = getComputedStyle(nav).backgroundColor;
+		window.scrollTo(0, 3800);
+		await expect.poll(() => nav.dataset.surface).toBe('amaranth');
+		await expect.poll(() => getComputedStyle(nav).backgroundColor).not.toBe(blue);
 		muted.remove();
 		cornsilk.remove();
 		sky.remove();
+		amaranth.remove();
 	});
 
 	it('stays put while scrolling if focus is inside it', async () => {
