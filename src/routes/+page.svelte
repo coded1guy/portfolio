@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Experience from '#lib/components/experience/Experience.svelte';
 	import Hero from '#lib/components/hero/Hero.svelte';
 	import Problems from '#lib/components/problems/Problems.svelte';
 	import ReviewCta from '#lib/components/review/ReviewCta.svelte';
@@ -26,6 +27,7 @@
 	<ReviewCta />
 	<Services />
 	<TalkCta />
+	<Experience />
 </main>
 
 <VideoDialog bind:this={player} {...video} />
