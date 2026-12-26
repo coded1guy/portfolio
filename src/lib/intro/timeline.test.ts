@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { lastAnimationEnd, rollEnd, rolls, timeline as t } from './timeline.ts';
-import { hero, navLinks, roleSequence } from '#lib/content/site.ts';
+import { hero, navLinks, resume, roleSequence } from '#lib/content/site.ts';
 
 describe('timeline', () => {
-	// The logo plus every link fades in.
-	const counts = { greetingWords: hero.greeting.length, navItems: navLinks.length + 1 };
+	// The logo, every link and the resume pill (when there is a resume) fade in.
+	const counts = { greetingWords: hero.greeting.length, navItems: navLinks.length + 1 + (resume.href ? 1 : 0) };
 
 	it('is not over before the last animation has finished', () => {
 		expect(t.done).toBeGreaterThanOrEqual(lastAnimationEnd(counts));

@@ -40,7 +40,7 @@ All of this is dev-only: none of it ends up in the build.
 src/
   app.html, app.css          document shell, boot script, design tokens (Tailwind v4 @theme)
   lib/
-    content/                 copy: site.ts (hero, nav), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside), experience.ts (the roles), skills.ts (the three rows of names)
+    content/                 copy: site.ts (hero, nav, contact, resume), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside), experience.ts (the roles), skills.ts (the three rows of names), footer.ts (the footer)
     intro/                   the landing intro: timeline (single source of timing), dice, glide, state
     nav/                     for the nav: scroll state, idle timer, the surface under it (for its tint)
     problems/cycle.ts        wrap-around stepping and arrow-key targets for the problem list
@@ -54,6 +54,7 @@ src/
       talk/TalkCta.svelte    the booking aside after services
       experience/Experience.svelte  the roles, earliest to latest: a rail of tabs and a card
       skills/Skills.svelte  three rows of very large names, one per depth, drifting sideways
+      footer/SiteFooter.svelte  the footer on every page: resume, quick links, where to find me, copyright, my name across the bottom
       services/              Services → ServiceDialog: card grid, and a <dialog> lightbox (a sheet on phones)
       video/VideoDialog.svelte  native <dialog> lightbox for "Watch who I am"
   routes/                    landing, section placeholders, error page
@@ -92,6 +93,12 @@ From 1024px the section is pinned: it is tall, its stage sticks, and the scroll 
 ## The skills section
 
 After experience, and broader than the fintech sections: "Backend first. The whole product when you need it." Three rows of very large names, one per depth: solid ink for what I build with every day, brand pink for what I plan and lead with my team, outlined for what I've explored and can lead (Go, Rust, Svelte and whatever the problem needs). Each row is a real list with a heading; a second copy sits beside it, hidden from assistive tech, so a CSS animation can loop it by sliding half its width. The middle row drifts the other way, and each loop lasts in proportion to the row's length, so every row moves at about the same speed. The drift stops off screen, while the pointer is on the names, and with the Pause button (WCAG 2.2.2). With reduced motion there is no drift, no copy and no button, and the names wrap at a smaller size. The outlined names are a double-width stroke painted under a cornsilk fill, which hides the font's inner overlaps. Cornsilk, after the white experience section (`data-surface="cornsilk"`). Fitted to the screen from 1024px, with the names sized by the screen height; the sub sits beside the headline as in experience.
+
+## The footer
+
+On every page, from the layout. Charcoal, the only dark band on the site, used as an accent to close the page (the site stays light-only). Left: the logo and "Backend engineer in Lagos, Nigeria.", then "Take my resume with you." with a cornsilk download button. Right: three link columns: the pages, the landing sections ("On this page" at home, "On the home page" elsewhere; they link to `/#problems`, `/#services`, `/#experience`, `/#skills`) and where to find me (email in place; LinkedIn and GitHub in a new tab, said so to screen readers). Under a hairline: the copyright, with the build year, and Back to top, which scrolls up (instantly with reduced motion) and puts focus on the nav's logo without changing the address. My name runs across the bottom in white at 28%: a container query sizes it to the content width (`--ratio` is the name's width in ems), and it's cut just under the baseline. It's decoration, so it's `aria-hidden`.
+
+**The resume** is `static/resume.pdf`; to update it, replace that file. It downloads as `Emmanuel-Olubiyi-resume.pdf` from the footer block, the nav's outlined Resume pill after the links, and the full-width button at the foot of the phone menu. All three show only while `resume.href` is set in `src/lib/content/site.ts`; remove it to hide them. The build check fails if `href` is set and the file is missing.
 
 ## Decisions
 

@@ -16,6 +16,28 @@ export const navLinks = [
 	{ href: '/contact', label: 'Contact' }
 ] as const;
 
+/** Where to find me. The email is the public one from the content pack. */
+export const contact = {
+	email: 'emmanuel.olubiyi001@gmail.com',
+	linkedin: 'https://www.linkedin.com/in/emmanuel-olubiyi',
+	github: 'https://github.com/coded1guy'
+} as const;
+
+export type Resume = { href?: string; file: string; label: string; navLabel: string };
+
+/**
+ * The resume PDF, in static/. Every resume button (footer, nav, phone menu)
+ * shows only while `href` is set; remove it to hide them all. To update the
+ * resume, replace static/resume.pdf. The build check fails if `href` is set
+ * and the file is missing.
+ */
+export const resume: Resume = {
+	href: '/resume.pdf',
+	file: 'Emmanuel-Olubiyi-resume.pdf',
+	label: 'Download my resume',
+	navLabel: 'Resume'
+};
+
 type SectionHref = Exclude<(typeof navLinks)[number]['href'], '/'>;
 export type Section = SectionHref extends `/${infer S}` ? S : never;
 /** Every page in the nav except home: these share the [section] route. */

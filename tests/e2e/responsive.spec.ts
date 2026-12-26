@@ -100,6 +100,17 @@ test.describe('responsive layout', () => {
 				expect(overflow).toBeLessThanOrEqual(0);
 			});
 
+			test('the footer never overflows sideways, and my name spans its content width', async ({ page }) => {
+				await gotoSettled(page);
+				await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
+				const sizes = await page.evaluate(() => {
+					const fit = document.querySelector('.site-footer .fit') as HTMLElement;
+					return { page: document.documentElement.scrollWidth - window.innerWidth, name: (fit.querySelector('span') as HTMLElement).scrollWidth, fit: fit.clientWidth };
+				});
+				expect(sizes.page).toBeLessThanOrEqual(0);
+				expect(Math.abs(sizes.name - sizes.fit)).toBeLessThanOrEqual(3);
+			});
+
 			test('the services lightbox never overflows sideways, and the page behind it stays put', async ({ page }) => {
 				await gotoSettled(page);
 				await page.locator('section.services').scrollIntoViewIfNeeded();

@@ -122,6 +122,7 @@
 
 <section
 	bind:this={section}
+	id="problems"
 	class="problems"
 	data-surface="muted"
 	data-armed={armed || undefined}

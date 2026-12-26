@@ -13,16 +13,17 @@
 	import { onMount } from 'svelte';
 	import NavLabel from './NavLabel.svelte';
 	import CloseIcon from '#lib/components/icons/CloseIcon.svelte';
+	import DownloadIcon from '#lib/components/icons/DownloadIcon.svelte';
 	import MenuIcon from '#lib/components/icons/MenuIcon.svelte';
 	import logo from '#lib/assets/logo-brand.svg';
-	import { navLinks, site } from '#lib/content/site.ts';
+	import { navLinks, resume as siteResume, site, type Resume } from '#lib/content/site.ts';
 	import { msVars } from '#lib/intro/css.ts';
 	import { timeline } from '#lib/intro/timeline.ts';
 	import { watchIdle } from '#lib/nav/idle.ts';
 	import { watchScroll, type ScrollState } from '#lib/nav/scroll.ts';
 	import { surfaceAt } from '#lib/nav/surface.ts';
 
-	let { pathname, idleMs = 5000 }: { pathname: string; idleMs?: number } = $props();
+	let { pathname, idleMs = 5000, resume = siteResume }: { pathname: string; idleMs?: number; resume?: Resume } = $props();
 
 	let menu: HTMLElement | undefined = $state();
 	let scroll: ScrollState = $state({ scrolling: false, atTop: true });
@@ -79,6 +80,14 @@
 					</a>
 				</li>
 			{/each}
+			{#if resume.href}
+				<li class="nav-item" style:--i={navLinks.length + 1}>
+					<a class="resume-pill" href={resume.href} download={resume.file}>
+						<DownloadIcon class="size-3.5" />
+						{resume.navLabel}<span class="sr-only"> (PDF)</span>
+					</a>
+				</li>
+			{/if}
 		</ul>
 
 		<button type="button" class="nav-item icon-button grid lg:hidden" style:--i={1} popovertarget="site-menu" aria-label="Open menu">
@@ -114,6 +123,13 @@
 				</li>
 			{/each}
 		</ul>
+
+		{#if resume.href}
+			<a class="menu-resume" href={resume.href} download={resume.file} onclick={() => menu?.hidePopover()}>
+				<DownloadIcon class="size-4" />
+				{resume.label}<span class="sr-only"> (PDF)</span>
+			</a>
+		{/if}
 	</nav>
 </div>
 
@@ -226,6 +242,40 @@
 	.nav-link[aria-current='page']::after {
 		transform: scaleX(1);
 		transform-origin: left;
+	}
+
+	/* The resume: an outlined pill after the links. */
+	.resume-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem 1rem;
+		border: 1.25px solid var(--nav-fg);
+		border-radius: 999px;
+		font: 700 0.875rem / 1 var(--font-heading);
+		color: var(--nav-fg);
+		transition:
+			background-color 0.2s ease-out,
+			color 0.2s ease-out;
+	}
+
+	.resume-pill:hover {
+		background: var(--nav-fg);
+		color: var(--color-page);
+	}
+
+	/* The resume in the phone menu: full width at the bottom. */
+	.menu-resume {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.625rem;
+		margin-bottom: max(1.5rem, env(safe-area-inset-bottom));
+		padding: 1rem;
+		border-radius: 999px;
+		background: var(--color-ink);
+		font: 700 1rem / 1 var(--font-heading);
+		color: var(--color-page);
 	}
 
 	/* No display here: Tailwind's lg:hidden must win (utilities sit in a lower cascade layer). */
