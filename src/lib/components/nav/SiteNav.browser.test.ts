@@ -221,18 +221,16 @@ describe('SiteNav', () => {
 		expect(menu().matches(':popover-open')).toBe(false);
 	});
 
-	it('has no resume button until the PDF is added', async () => {
+	it('has no resume button when there is no resume', async () => {
 		await page.viewport(1280, 800);
-		expect(resume.href).toBeUndefined();
-		const screen = await render(SiteNav, { pathname: '/' });
+		const screen = await render(SiteNav, { pathname: '/', resume: { ...resume, href: undefined } });
 		expect(screen.container.querySelector('.resume-pill')).toBeNull();
 		expect(document.querySelector('.menu-resume')).toBeNull();
 	});
 
 	it('offers the resume after the links on wide screens, and at the foot of the phone menu', async () => {
-		const withFile = { ...resume, href: '/resume.pdf' };
 		await page.viewport(1280, 800);
-		const screen = await render(SiteNav, { pathname: '/', resume: withFile });
+		const screen = await render(SiteNav, { pathname: '/' });
 		const pill = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: `${resume.navLabel} (PDF)` });
 		await expect.element(pill).toBeVisible();
 		await expect.element(pill).toHaveAttribute('href', '/resume.pdf');

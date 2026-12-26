@@ -26,12 +26,13 @@ export const contact = {
 export type Resume = { href?: string; file: string; label: string; navLabel: string };
 
 /**
- * The resume PDF. Every resume button (footer, nav, phone menu) stays hidden
- * until `href` is set: put the file at static/resume.pdf, then uncomment the
- * line below. The build check fails if `href` is set and the file is missing.
+ * The resume PDF, in static/. Every resume button (footer, nav, phone menu)
+ * shows only while `href` is set; remove it to hide them all. To update the
+ * resume, replace static/resume.pdf. The build check fails if `href` is set
+ * and the file is missing.
  */
 export const resume: Resume = {
-	// href: '/resume.pdf',
+	href: '/resume.pdf',
 	file: 'Emmanuel-Olubiyi-resume.pdf',
 	label: 'Download my resume',
 	navLabel: 'Resume'

@@ -7,7 +7,7 @@ import { contact, navLinks, resume, site, type Resume } from '#lib/content/site.
 
 type Screen = RenderResult<typeof SiteFooter>;
 
-const withFile: Resume = { ...resume, href: '/resume.pdf' };
+const noFile: Resume = { ...resume, href: undefined };
 const box = (screen: Screen, selector: string) => (screen.container.querySelector(selector) as HTMLElement).getBoundingClientRect();
 const links = (screen: Screen, name: string) =>
 	[...screen.getByRole('list', { name }).element().querySelectorAll('a')].map((a) => ({ label: a.textContent?.trim(), href: a.getAttribute('href') }));
@@ -26,15 +26,18 @@ describe('SiteFooter', () => {
 		await expect.element(screen.getByText(footer.where)).toBeVisible();
 	});
 
-	it('keeps every resume button hidden until the PDF is added', async () => {
-		expect(resume.href).toBeUndefined();
-		const screen = await render(SiteFooter, { pathname: '/' });
+	it('links the resume in static/', () => {
+		expect(resume.href).toBe('/resume.pdf');
+	});
+
+	it('hides the resume block when there is no resume', async () => {
+		const screen = await render(SiteFooter, { pathname: '/', resume: noFile });
 		expect(screen.container.querySelector('.resume')).toBeNull();
 		expect(screen.container.querySelector('a[download]')).toBeNull();
 	});
 
-	it('offers the resume to take away once it is there', async () => {
-		const screen = await render(SiteFooter, { pathname: '/', resume: withFile });
+	it('offers the resume to take away', async () => {
+		const screen = await render(SiteFooter, { pathname: '/' });
 		await expect.element(screen.getByRole('heading', { level: 2, name: footer.resume.title })).toBeVisible();
 		await expect.element(screen.getByText(footer.resume.line)).toBeVisible();
 		const download = screen.getByRole('link', { name: resume.label });
@@ -114,7 +117,7 @@ describe('SiteFooter', () => {
 
 	it('puts the links beside the resume on desktops and under it on phones', async () => {
 		await page.viewport(1440, 900);
-		const screen = await render(SiteFooter, { pathname: '/', resume: withFile });
+		const screen = await render(SiteFooter, { pathname: '/' });
 		expect(box(screen, '.links').left).toBeGreaterThan(box(screen, '.resume').right);
 		await page.viewport(390, 844);
 		await expect.poll(() => box(screen, '.links').top).toBeGreaterThan(box(screen, '.resume').bottom);

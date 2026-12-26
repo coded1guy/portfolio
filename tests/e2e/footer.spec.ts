@@ -34,8 +34,23 @@ test.describe('footer', () => {
 		await expect(page).toHaveURL(/\/$/);
 	});
 
-	test('shows no resume button anywhere until the PDF is added', async ({ page }) => {
+	test('downloads the resume PDF from the footer, and from the nav or the phone menu', async ({ page, isMobile }) => {
 		await gotoSettled(page);
-		await expect(page.locator('a[download]')).toHaveCount(0);
+		const file = await page.request.get('/resume.pdf');
+		expect(file.status()).toBe(200);
+		expect(file.headers()['content-type']).toContain('application/pdf');
+		expect((await file.body()).subarray(0, 5).toString()).toBe('%PDF-');
+
+		await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
+		const fromFooter = page.waitForEvent('download');
+		await page.getByRole('contentinfo').getByRole('link', { name: 'Download my resume' }).click();
+		expect((await fromFooter).suggestedFilename()).toBe('Emmanuel-Olubiyi-resume.pdf');
+
+		await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+		if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
+		const nav = page.getByRole('navigation', { name: isMobile ? 'Menu' : 'Main' });
+		const fromNav = page.waitForEvent('download');
+		await nav.getByRole('link', { name: isMobile ? 'Download my resume (PDF)' : 'Resume (PDF)' }).click();
+		expect((await fromNav).suggestedFilename()).toBe('Emmanuel-Olubiyi-resume.pdf');
 	});
 });
