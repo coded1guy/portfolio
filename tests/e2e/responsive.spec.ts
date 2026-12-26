@@ -91,6 +91,15 @@ test.describe('responsive layout', () => {
 				}
 			});
 
+			test('the skills section never overflows sideways, drifting names and all', async ({ page }) => {
+				await gotoSettled(page);
+				const section = page.locator('section#skills');
+				await section.scrollIntoViewIfNeeded();
+				await expect(section).toHaveAttribute('data-moving', 'true');
+				const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+				expect(overflow).toBeLessThanOrEqual(0);
+			});
+
 			test('the services lightbox never overflows sideways, and the page behind it stays put', async ({ page }) => {
 				await gotoSettled(page);
 				await page.locator('section.services').scrollIntoViewIfNeeded();
@@ -191,6 +200,19 @@ test.describe('responsive layout', () => {
 						expect(fit.card, `stop ${n}`).toBeLessThanOrEqual(size.height);
 						expect(fit.rail).toBeGreaterThan(100);
 					}
+				});
+
+				test('the skills section fits the screen, all three rows included', async ({ page }) => {
+					await gotoSettled(page);
+					await page.evaluate(() => (document.querySelector('#skills') as HTMLElement).scrollIntoView({ behavior: 'instant' }));
+					const fit = await page.evaluate(() => {
+						const section = document.querySelector('#skills') as HTMLElement;
+						const rows = [...section.querySelectorAll<HTMLElement>('.row')];
+						return { section: section.getBoundingClientRect().height, last: (rows.at(-1) as HTMLElement).getBoundingClientRect().bottom - section.getBoundingClientRect().top, top: section.getBoundingClientRect().top };
+					});
+					expect(Math.abs(fit.top)).toBeLessThan(1);
+					expect(Math.round(fit.section)).toBe(size.height);
+					expect(fit.last).toBeLessThanOrEqual(size.height);
 				});
 
 				test('the services section fits the screen, three cards across', async ({ page }) => {

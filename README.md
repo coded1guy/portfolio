@@ -40,7 +40,7 @@ All of this is dev-only: none of it ends up in the build.
 src/
   app.html, app.css          document shell, boot script, design tokens (Tailwind v4 @theme)
   lib/
-    content/                 copy: site.ts (hero, nav), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside), experience.ts (the roles)
+    content/                 copy: site.ts (hero, nav), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside), experience.ts (the roles), skills.ts (the three rows of names)
     intro/                   the landing intro: timeline (single source of timing), dice, glide, state
     nav/                     for the nav: scroll state, idle timer, the surface under it (for its tint)
     problems/cycle.ts        wrap-around stepping and arrow-key targets for the problem list
@@ -53,6 +53,7 @@ src/
       cta/CtaLink.svelte     the brand call-to-action pill, shared by the review and booking calls to action
       talk/TalkCta.svelte    the booking aside after services
       experience/Experience.svelte  the roles, earliest to latest: a rail of tabs and a card
+      skills/Skills.svelte  three rows of very large names, one per depth, drifting sideways
       services/              Services → ServiceDialog: card grid, and a <dialog> lightbox (a sheet on phones)
       video/VideoDialog.svelte  native <dialog> lightbox for "Watch who I am"
   routes/                    landing, section placeholders, error page
@@ -87,6 +88,10 @@ Everything you can click shows the pointer: a base rule in `app.css` covers link
 After the booking aside: "Six years, earliest to latest.", a line on how I work, then a rail of seven roles and a card for the active one. The card opens with one plain-words line on the difference it made, then What I handled (responsibilities, not just tech), Impact (numbers where the content pack has them, words where it doesn't) and Skills. "Along the way" follows below. The stops are tabs and the card is their panel (arrow keys, Home and End).
 
 From 1024px the section is pinned: it is tall, its stage sticks, and the scroll position picks the stop (`walk.ts`). The buttons, the stops and the left and right arrow keys (while it fills the screen) scroll the page to a stop, so scroll and state never disagree. The rail slides so the active stop sits a third of the way in, running off both edges under a fade. Every stop fits 1024×768, 1280×720, 1440×900 and 1920×1080. Below 1024px it isn't pinned: the rail scrolls sideways and a tap opens a stop. Page background with a pink card, so it reads apart from the deeper pink aside above (`data-surface="page"`).
+
+## The skills section
+
+After experience, and broader than the fintech sections: "Backend first. The whole product when you need it." Three rows of very large names, one per depth: solid ink for what I build with every day, brand pink for what I plan and lead with my team, outlined for what I've explored and can lead (Go, Rust, Svelte and whatever the problem needs). Each row is a real list with a heading; a second copy sits beside it, hidden from assistive tech, so a CSS animation can loop it by sliding half its width. The middle row drifts the other way, and each loop lasts in proportion to the row's length, so every row moves at about the same speed. The drift stops off screen, while the pointer is on the names, and with the Pause button (WCAG 2.2.2). With reduced motion there is no drift, no copy and no button, and the names wrap at a smaller size. The outlined names are a double-width stroke painted under a cornsilk fill, which hides the font's inner overlaps. Cornsilk, after the white experience section (`data-surface="cornsilk"`). Fitted to the screen from 1024px, with the names sized by the screen height; the sub sits beside the headline as in experience.
 
 ## Decisions
 

@@ -4,6 +4,7 @@
 	import Problems from '#lib/components/problems/Problems.svelte';
 	import ReviewCta from '#lib/components/review/ReviewCta.svelte';
 	import Services from '#lib/components/services/Services.svelte';
+	import Skills from '#lib/components/skills/Skills.svelte';
 	import TalkCta from '#lib/components/talk/TalkCta.svelte';
 	import VideoDialog from '#lib/components/video/VideoDialog.svelte';
 	import { site, video } from '#lib/content/site.ts';
@@ -28,6 +29,7 @@
 	<Services />
 	<TalkCta />
 	<Experience />
+	<Skills />
 </main>
 
 <VideoDialog bind:this={player} {...video} />
