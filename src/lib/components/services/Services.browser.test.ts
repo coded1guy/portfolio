@@ -152,7 +152,10 @@ describe('Services', () => {
 
 			section(screen).scrollIntoView();
 			await expect.poll(() => section(screen).dataset.revealed).toBe('true');
-			await expect.poll(() => getComputedStyle(screen.container.querySelector('.cell') as HTMLElement).opacity).toBe('1');
+			// The first card starts 210ms in and takes 800ms; CI machines can be slower.
+			await expect
+				.poll(() => Number(getComputedStyle(screen.container.querySelector('.cell') as HTMLElement).opacity), { timeout: 3000 })
+				.toBeGreaterThan(0.99);
 		});
 
 		it('shows straight away, with no entrance, when already on screen', async () => {
