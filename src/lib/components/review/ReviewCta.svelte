@@ -1,7 +1,7 @@
 <!--
 	The technical review call to action, between the problem section and services
-	(Penpot: Pages › 03 · Review CTA). Three questions a review answers and one
-	button. Copy on the left and the questions on the right from 1024px (fitted
+	(Penpot: Pages › 03 · Review CTA). Three questions a review answers, a
+	charcoal planning card for work not built yet, and one button. Copy on the left and the questions on the right from 1024px (fitted
 	to the screen), stacked below that. Sits on cornsilk, a clear change from the
 	taupe above and the sky blue below, and tells the nav to tint its glass to match.
 -->
@@ -66,6 +66,13 @@
 					</div>
 				</li>
 			{/each}
+			<li class="question plan" style:--d={2 + review.questions.length}>
+				<span class="num" aria-hidden="true">{pad(review.questions.length)}</span>
+				<div class="text">
+					<h3 class="title">{review.plan.title}</h3>
+					<p class="line">{review.plan.line}</p>
+				</div>
+			</li>
 		</ol>
 	</div>
 </section>
@@ -141,6 +148,20 @@
 		background: #fff;
 	}
 
+	/* Planning, not reviewing: the dark accent sets it apart from the three questions. */
+	.plan {
+		background: var(--color-ink);
+	}
+
+	.plan .num,
+	.plan .title {
+		color: var(--color-cornsilk-100);
+	}
+
+	.plan .line {
+		color: color-mix(in srgb, var(--color-cornsilk-100) 82%, var(--color-ink));
+	}
+
 	.num {
 		flex: 0 0 2.25rem;
 		font: 700 1.5rem / 1.1 var(--font-heading);
@@ -201,13 +222,14 @@
 			margin-top: clamp(0.75rem, 3vh, 1.75rem);
 		}
 
+		/* Four cards now: a little tighter, so the first keeps clear of the nav on short screens. */
 		.questions {
-			gap: clamp(0.75rem, 2.2vh, 1.25rem);
+			gap: clamp(0.625rem, 1.8vh, 1.25rem);
 		}
 
 		.question {
 			gap: 1.375rem;
-			padding: clamp(1.25rem, 3.3vh, 1.875rem);
+			padding: clamp(1.125rem, 2.8vh, 1.75rem) clamp(1.25rem, 3.3vh, 1.875rem);
 			border-radius: 1.375rem;
 		}
 
