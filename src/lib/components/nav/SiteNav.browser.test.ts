@@ -34,11 +34,11 @@ describe('SiteNav', () => {
 		await expect.element(screen.getByRole('link', { name: 'Emmanuel Olubiyi, home' }).first()).toHaveAttribute('href', '/');
 	});
 
-	it('shows every page, Home first, inline on wide screens', async () => {
+	it('shows every page, Home then About first, inline on wide screens', async () => {
 		await page.viewport(1280, 800);
 		const screen = await render(SiteNav, { pathname: '/' });
 		const nav = page.getByRole('navigation', { name: 'Main' });
-		expect(navLinks[0]).toEqual({ href: '/', label: 'Home' });
+		expect(navLinks.map((l) => l.label)).toEqual(['Home', 'About', 'Work', 'Writing', 'Contact']);
 		for (const link of navLinks) await expect.element(nav.getByRole('link', { name: link.label, exact: true })).toBeVisible();
 		await expect.element(menuButton(screen)).not.toBeVisible();
 	});

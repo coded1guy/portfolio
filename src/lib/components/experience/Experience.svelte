@@ -73,6 +73,9 @@
 		if (!pinned) return;
 		const rect = pin.getBoundingClientRect();
 		const index = stopAt(progressOf(rect.top, rect.height, innerHeight), count);
+		// Heading somewhere: hold the chosen stop until the page gets there,
+		// stops scrolling, or the safety limit runs out. A slow smooth scroll
+		// would otherwise flip the card back to the stops it passes.
 		if (heading) {
 			if (index !== heading.index && performance.now() < heading.until) return;
 			heading = undefined;
@@ -87,7 +90,7 @@
 		const behavior = reduced() ? 'instant' : 'smooth';
 		if (pinned) {
 			const rect = pin.getBoundingClientRect();
-			heading = { index: target, until: performance.now() + 1200 };
+			heading = { index: target, until: performance.now() + 3000 };
 			window.scrollTo({ top: scrollFor(target, count, rect.top + scrollY, rect.height, innerHeight), behavior });
 		} else {
 			const el = stopEl(target);
@@ -151,6 +154,11 @@
 			frame = requestAnimationFrame(onscroll);
 		};
 		addEventListener('scroll', onScroll, { passive: true });
+		const onScrollEnd = () => {
+			heading = undefined;
+			onscroll();
+		};
+		addEventListener('scrollend', onScrollEnd);
 
 		return () => {
 			media.removeEventListener('change', onMedia);
@@ -158,6 +166,7 @@
 			resized.disconnect();
 			cancelAnimationFrame(frame);
 			removeEventListener('scroll', onScroll);
+			removeEventListener('scrollend', onScrollEnd);
 		};
 	});
 </script>
