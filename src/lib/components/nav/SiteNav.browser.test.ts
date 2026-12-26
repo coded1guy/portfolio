@@ -104,6 +104,26 @@ describe('SiteNav', () => {
 		await expect.poll(() => nav.dataset.glass).toBeUndefined();
 	});
 
+	it('tints its glass to the section beneath it once scrolling stops', async () => {
+		document.body.style.height = '4000px';
+		const muted = document.createElement('div');
+		muted.dataset.surface = 'muted';
+		muted.style.cssText = 'position:absolute;left:0;right:0;top:500px;height:1500px';
+		document.body.append(muted);
+		const screen = await render(SiteNav, { pathname: '/' });
+		const nav = header(screen);
+		expect(nav.dataset.surface).toBeUndefined();
+
+		window.scrollTo(0, 800);
+		await expect.poll(() => nav.dataset.scrolling).toBe('true');
+		await expect.poll(() => nav.dataset.surface).toBe('muted');
+		await expect.poll(() => getComputedStyle(nav).backgroundColor).not.toBe(getComputedStyle(document.documentElement).backgroundColor);
+
+		window.scrollTo(0, 2600);
+		await expect.poll(() => nav.dataset.surface).toBeUndefined();
+		muted.remove();
+	});
+
 	it('stays put while scrolling if focus is inside it', async () => {
 		document.body.style.height = '4000px';
 		const screen = await render(SiteNav, { pathname: '/' });

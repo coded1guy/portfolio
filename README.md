@@ -40,12 +40,14 @@ All of this is dev-only: none of it ends up in the build.
 src/
   app.html, app.css          document shell, boot script, design tokens (Tailwind v4 @theme)
   lib/
-    content/site.ts          every piece of copy and the nav, in one place
+    content/                 copy: site.ts (hero, nav) and problems.ts (the ten problems)
     intro/                   the landing intro: timeline (single source of timing), dice, glide, state
-    nav/scroll.ts            scroll state for the nav (scrolling? at the top?)
+    nav/                     for the nav: scroll state, idle timer, the surface under it (for its tint)
+    problems/cycle.ts        wrap-around stepping and arrow-key targets for the problem list
     components/
       hero/                  Hero → IntroCurtain, RoleTitle → Die, HeroBio, HeroPortrait → WatchButton
       nav/                   SiteNav (hides while scrolling, glass when it stops; menu below 1024px), NavLabel
+      problems/              Problems → ProblemItem: list and case from 1024px, accordion below
       video/VideoDialog.svelte  native <dialog> lightbox for "Watch who I am"
   routes/                    landing, section placeholders, error page
 scripts/                     build check and Lighthouse runner
@@ -55,6 +57,10 @@ tests/e2e/                   Playwright specs
 ## The intro
 
 The hero is in its final place from the first paint. The intro is CSS animations that play from the storyboard states to the final layout, timed by `src/lib/intro/timeline.ts`. JavaScript only measures the title's glide and decides when the intro ends. It plays once per visit (sessionStorage); scrolling, tapping or pressing a key skips it, and reduced motion turns it off. Because nothing appears late or moves the layout, Lighthouse sees a fast LCP and no layout shift while the intro plays.
+
+## The problem section
+
+One set of markup for every size. From 1024px it is a grid: each problem's row sits in the list column and every case shares the panel cell, so the panel is as tall as the longest case and never jumps (`ProblemItem` dissolves with `display: contents`). Below 1024px the same items are an accordion whose cases open through a `0fr → 1fr` grid row. A highlight glides to the open row; cases cross-fade and stagger in. Auto-advance is a CSS progress bar: when it ends, the next case opens, so hovering, focusing or scrolling away pauses it for free. Any click or key press stops it for good, and reduced motion turns it off. The section enters once it scrolls into view (only if it started off screen) and marks itself `data-surface="muted"` so the nav's glass turns taupe over it.
 
 ## Decisions
 

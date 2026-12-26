@@ -51,6 +51,15 @@ test.describe('responsive layout', () => {
 				expect(gap).toBeLessThanOrEqual(48);
 			});
 
+			test('the problem section never overflows sideways, with a case open', async ({ page }) => {
+				await gotoSettled(page);
+				await page.locator('section.problems').scrollIntoViewIfNeeded();
+				await page.getByRole('button', { name: /Slow code and choke points/ }).click();
+				await expect(page.locator('#case-8')).toBeVisible();
+				const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+				expect(overflow).toBeLessThanOrEqual(0);
+			});
+
 			test('the navigation is reachable', async ({ page }) => {
 				await gotoSettled(page);
 				const nav = page.getByRole('navigation', { name: 'Main' });
@@ -85,6 +94,23 @@ test.describe('responsive layout', () => {
 						)
 					);
 					expect(bottom).toBeLessThanOrEqual(size.height);
+				});
+
+				test('the problem section fits the screen, list and case side by side', async ({ page }) => {
+					await gotoSettled(page);
+					const section = page.locator('section.problems');
+					await section.scrollIntoViewIfNeeded();
+					await expect(section).toHaveAttribute('data-revealed', 'true');
+					const fit = await section.evaluate((el) => {
+						const box = el.getBoundingClientRect();
+						const board = (el.querySelector('.board') as HTMLElement).getBoundingClientRect();
+						const row = (el.querySelector('#problem-1') as HTMLElement).getBoundingClientRect();
+						const panel = (el.querySelector('#case-1') as HTMLElement).getBoundingClientRect();
+						return { height: box.height, boardBottom: board.bottom - box.top, rowRight: row.right, panelLeft: panel.left };
+					});
+					expect(Math.round(fit.height)).toBe(size.height);
+					expect(fit.boardBottom).toBeLessThanOrEqual(size.height);
+					expect(fit.rowRight).toBeLessThan(fit.panelLeft);
 				});
 
 				test('the photo sits left of the copy', async ({ page }) => {

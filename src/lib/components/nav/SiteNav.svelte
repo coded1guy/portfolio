@@ -3,6 +3,8 @@
 	while the page scrolls and comes back on frosted glass once it stops.
 	Away from the top it also steps aside after `idleMs` with no activity, so
 	the reader can focus, and returns on any scroll, pointer move, tap or key.
+	Its glass takes the tint of the section beneath it (sections mark
+	themselves with data-surface).
 	On the landing page it fades in at the end of the intro. Below 1024px the
 	links move into a menu: full screen on phones, a 500px panel on tablets.
 	Colours come from --nav-fg / --nav-accent so a dark section can flip them.
@@ -18,12 +20,15 @@
 	import { timeline } from '#lib/intro/timeline.ts';
 	import { watchIdle } from '#lib/nav/idle.ts';
 	import { watchScroll, type ScrollState } from '#lib/nav/scroll.ts';
+	import { surfaceAt } from '#lib/nav/surface.ts';
 
 	let { pathname, idleMs = 5000 }: { pathname: string; idleMs?: number } = $props();
 
 	let menu: HTMLElement | undefined = $state();
 	let scroll: ScrollState = $state({ scrolling: false, atTop: true });
 	let idle = $state(false);
+	let surface: string | undefined = $state();
+	let header: HTMLElement;
 
 	const intro = msVars({
 		't-nav': timeline.nav.start,
@@ -34,7 +39,13 @@
 	const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 	onMount(() => {
-		const stopScroll = watchScroll({ onChange: (state) => (scroll = state) });
+		const stopScroll = watchScroll({
+			onChange: (state) => {
+				scroll = state;
+				// The nav is away while the page moves, so checking once it settles is enough.
+				if (!state.scrolling) surface = surfaceAt(document.querySelectorAll<HTMLElement>('[data-surface]'), header.offsetHeight / 2);
+			}
+		});
 		const stopIdle = watchIdle({ idleMs, onChange: (value) => (idle = value) });
 		return () => {
 			stopScroll();
@@ -44,10 +55,12 @@
 </script>
 
 <header
+	bind:this={header}
 	class="site-nav fixed inset-x-0 top-0 z-50"
 	data-scrolling={scroll.scrolling || undefined}
 	data-glass={!scroll.atTop || undefined}
 	data-idle={(idle && !scroll.atTop) || undefined}
+	data-surface={surface}
 	style={intro}
 >
 	<nav
@@ -138,9 +151,18 @@
 		backdrop-filter: blur(18px) saturate(1.6);
 	}
 
+	/* Over a taupe section, the glass is taupe too. */
+	.site-nav[data-glass][data-surface='muted'] {
+		background-color: color-mix(in srgb, var(--color-taupe-100) 72%, transparent);
+	}
+
 	@supports not (backdrop-filter: blur(1px)) {
 		.site-nav[data-glass] {
 			background-color: color-mix(in srgb, var(--color-page) 94%, transparent);
+		}
+
+		.site-nav[data-glass][data-surface='muted'] {
+			background-color: color-mix(in srgb, var(--color-taupe-100) 94%, transparent);
 		}
 	}
 
