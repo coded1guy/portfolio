@@ -64,8 +64,10 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter(),
-			// Inline the (small) stylesheets so first paint needs no extra request. Hashed into the CSP.
-			inlineStyleThreshold: 32_768,
+			// Inline the stylesheets so first paint needs no extra request. Hashed into the CSP.
+			// Raised from 32 KB when the landing's own sheet (raw, before gzip) grew past it;
+			// the build check's HTML budget keeps the page in check.
+			inlineStyleThreshold: 65_536,
 			csp: {
 				mode: 'hash',
 				directives: {

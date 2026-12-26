@@ -40,7 +40,7 @@ All of this is dev-only: none of it ends up in the build.
 src/
   app.html, app.css          document shell, boot script, design tokens (Tailwind v4 @theme)
   lib/
-    content/                 copy: site.ts (hero, nav), problems.ts (the ten problems), services.ts (the six services)
+    content/                 copy: site.ts (hero, nav), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services)
     intro/                   the landing intro: timeline (single source of timing), dice, glide, state
     nav/                     for the nav: scroll state, idle timer, the surface under it (for its tint)
     problems/cycle.ts        wrap-around stepping and arrow-key targets for the problem list
@@ -48,6 +48,7 @@ src/
       hero/                  Hero → IntroCurtain, RoleTitle → Die, HeroBio, HeroPortrait → WatchButton
       nav/                   SiteNav (hides while scrolling, glass when it stops; menu below 1024px), NavLabel
       problems/              Problems → ProblemItem: list and case from 1024px, accordion below
+      review/ReviewCta.svelte   the technical review call to action, between the problem section and services
       services/              Services → ServiceDialog: card grid, and a <dialog> lightbox (a sheet on phones)
       video/VideoDialog.svelte  native <dialog> lightbox for "Watch who I am"
   routes/                    landing, section placeholders, error page
@@ -62,6 +63,10 @@ The hero is in its final place from the first paint. The intro is CSS animations
 ## The problem section
 
 One set of markup for every size. From 1024px it is a grid: each problem's row sits in the list column and every case shares the panel cell, so the panel is as tall as the longest case and never jumps (`ProblemItem` dissolves with `display: contents`). Below 1024px the same items are an accordion whose cases open through a `0fr → 1fr` grid row. A highlight glides to the open row; cases cross-fade and stagger in. Auto-advance is a CSS progress bar: when it ends, the next case opens, so hovering, focusing or scrolling away pauses it for free. Any click or key press stops it for good, and reduced motion turns it off. The section enters once it scrolls into view (only if it started off screen) and marks itself `data-surface="muted"` so the nav's glass turns taupe over it.
+
+## The review call to action
+
+Between the problem section and services: "Need a technical review of your system?", three questions a review answers (environments, load, security) and one button, "Contact me now", to the contact page. Cornsilk, so it reads as its own section between the taupe above and the sky blue below (`data-surface="cornsilk"` for the nav). Copy left and questions right from 1024px, fitted to the screen; stacked below that. The copy rises in and the questions slide in from the right once it scrolls into view.
 
 ## The services section
 
