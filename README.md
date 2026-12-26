@@ -40,7 +40,7 @@ All of this is dev-only: none of it ends up in the build.
 src/
   app.html, app.css          document shell, boot script, design tokens (Tailwind v4 @theme)
   lib/
-    content/                 copy: site.ts (hero, nav) and problems.ts (the ten problems)
+    content/                 copy: site.ts (hero, nav), problems.ts (the ten problems), services.ts (the six services)
     intro/                   the landing intro: timeline (single source of timing), dice, glide, state
     nav/                     for the nav: scroll state, idle timer, the surface under it (for its tint)
     problems/cycle.ts        wrap-around stepping and arrow-key targets for the problem list
@@ -48,6 +48,7 @@ src/
       hero/                  Hero → IntroCurtain, RoleTitle → Die, HeroBio, HeroPortrait → WatchButton
       nav/                   SiteNav (hides while scrolling, glass when it stops; menu below 1024px), NavLabel
       problems/              Problems → ProblemItem: list and case from 1024px, accordion below
+      services/              Services → ServiceDialog: card grid, and a <dialog> lightbox (a sheet on phones)
       video/VideoDialog.svelte  native <dialog> lightbox for "Watch who I am"
   routes/                    landing, section placeholders, error page
 scripts/                     build check and Lighthouse runner
@@ -61,6 +62,10 @@ The hero is in its final place from the first paint. The intro is CSS animations
 ## The problem section
 
 One set of markup for every size. From 1024px it is a grid: each problem's row sits in the list column and every case shares the panel cell, so the panel is as tall as the longest case and never jumps (`ProblemItem` dissolves with `display: contents`). Below 1024px the same items are an accordion whose cases open through a `0fr → 1fr` grid row. A highlight glides to the open row; cases cross-fade and stagger in. Auto-advance is a CSS progress bar: when it ends, the next case opens, so hovering, focusing or scrolling away pauses it for free. Any click or key press stops it for good, and reduced motion turns it off. The section enters once it scrolls into view (only if it started off screen) and marks itself `data-surface="muted"` so the nav's glass turns taupe over it.
+
+## The services section
+
+Six cards on sky 100, a hard change from the problem section's taupe so the new section is obvious; it marks itself `data-surface="sky"` for the nav. Three by two from 1024px, fitted to the screen with `vh`-clamped type and spacing; two columns on tablets; one on phones. Each card is a single button named by its title, with its proof line as the description. It opens one shared native `<dialog>`: a centred lightbox with the proof in a sky-blue column from 896px, a full-height sheet below that with the proof straight after the intro. The pager and the arrow keys move between services without closing, and the new service slides in from the side you went. Closing hands focus to the card of the service on screen. The lightbox renders nothing until it first opens, so its copy stays out of the page's HTML.
 
 ## Decisions
 

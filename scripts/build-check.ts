@@ -17,8 +17,12 @@ const KB = 1024;
 const budgets = {
 	/** Every script in the build, all pages together. */
 	js: 60 * KB,
-	/** The landing page document, including its inlined CSS. */
-	html: 20 * KB,
+	/**
+	 * The landing page document, including its inlined CSS (inlined so first paint
+	 * needs no stylesheet request). Raised from 20 KB when the services section
+	 * landed: each landing section adds markup and CSS.
+	 */
+	html: 24 * KB,
 	/** Both fonts. */
 	fonts: 35 * KB,
 	/** Any single image. */
