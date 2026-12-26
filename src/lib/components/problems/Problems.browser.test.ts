@@ -10,6 +10,7 @@ const row = (n: number) => document.getElementById(`problem-${n}`) as HTMLButton
 const caseOf = (n: number) => document.getElementById(`case-${n}`) as HTMLElement;
 const openRows = () => [...document.querySelectorAll('.row[aria-expanded="true"]')].map((el) => el.id);
 const section = (screen: Screen) => screen.container.querySelector('.problems') as HTMLElement;
+const shown = (root: HTMLElement, selector: string) => getComputedStyle(root.querySelector(selector) as HTMLElement).display !== 'none';
 const board = (screen: Screen) => screen.container.querySelector('.board') as HTMLElement;
 
 /** Park the pointer away from the list (hovering it pauses auto-advance). */
@@ -97,14 +98,22 @@ describe('Problems', () => {
 			expect(openRows()).toEqual(['problem-1']);
 		});
 
-		it('steps with the previous and next buttons, wrapping round', async () => {
+		it('steps with the previous and next buttons, wrapping round, with one Next control per width', async () => {
+			// Wide screens: the named Next pill, no bare arrow beside it.
 			await page.viewport(1280, 800);
 			await render(Problems, { autoplayMs: 0 });
+			expect(shown(caseOf(1), '.step-next')).toBe(false);
+			expect(shown(caseOf(1), '.next-link')).toBe(true);
 			await page.elementLocator(caseOf(1)).getByRole('button', { name: 'Previous problem' }).click();
 			expect(openRows()).toEqual(['problem-10']);
-			await page.elementLocator(caseOf(10)).getByRole('button', { name: 'Next problem' }).click();
+			await page.elementLocator(caseOf(10)).getByRole('button', { name: `Next: ${problems[0]?.title}` }).click();
 			expect(openRows()).toEqual(['problem-1']);
-			await page.elementLocator(caseOf(1)).getByRole('button', { name: `Next: ${problems[1]?.title}` }).click();
+
+			// Small laptops: the name would wrap, so the arrow takes its place.
+			await page.viewport(1100, 800);
+			await expect.poll(() => shown(caseOf(1), '.next-link')).toBe(false);
+			expect(shown(caseOf(1), '.step-next')).toBe(true);
+			await page.elementLocator(caseOf(1)).getByRole('button', { name: 'Next problem' }).click();
 			expect(openRows()).toEqual(['problem-2']);
 		});
 

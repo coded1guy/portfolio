@@ -511,6 +511,26 @@
 		}
 	}
 
+	/* Wide screens: one Next control, the dark pill that names what comes next. */
+	@media (min-width: 80rem) {
+		.step-next {
+			display: none;
+		}
+
+		.next-link {
+			height: 2.5rem;
+			padding-inline: 1.125rem 1rem;
+			border-radius: 999px;
+			background: var(--color-ink);
+			color: var(--color-page);
+			transition: transform 0.3s var(--ease-out-expo);
+		}
+
+		.next-link:hover {
+			transform: translateY(-1px);
+		}
+	}
+
 	/* Small laptops: the arrows are enough, the "Next" line would wrap. */
 	@media (min-width: 64rem) and (max-width: 79.99rem) {
 		.next-link {
