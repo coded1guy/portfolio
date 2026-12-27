@@ -7,6 +7,7 @@
 	import Skills from '#lib/components/skills/Skills.svelte';
 	import TalkCta from '#lib/components/talk/TalkCta.svelte';
 	import VideoDialog from '#lib/components/video/VideoDialog.svelte';
+	import WorkCta from '#lib/components/work/WorkCta.svelte';
 	import { site, video } from '#lib/content/site.ts';
 
 	let player: ReturnType<typeof VideoDialog> | undefined = $state();
@@ -30,6 +31,7 @@
 	<TalkCta />
 	<Experience />
 	<Skills />
+	<WorkCta />
 </main>
 
 <VideoDialog bind:this={player} {...video} />
