@@ -112,7 +112,7 @@ export const stops: Stop[] = [
 		summary: 'A safety platform for the police and the public, across Ogun State.',
 		handled: [
 			'Co-built the backend from scratch (about 60%) and led technical delivery with the Ogun State Police Command',
-			'Designed how reports reach the police, and kept reporters anonymous',
+			'Designed how reports reach the police, and the notifications behind them',
 			'Now building about 90% of Phase 2, taking it to 5 more states'
 		],
 		impact: [
