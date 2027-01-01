@@ -2,7 +2,9 @@
 	Storyboard F8: the "Who I am" video in a lightbox. A native <dialog> gives
 	focus trapping, Esc to close and an inert page for free. The video never
 	autoplays and downloads nothing until someone presses play. Captions are
-	on by default. Closing returns focus to whatever opened it.
+	there from the player's CC button but start off: the video already shows its
+	key words on screen, so on by default they repeat them. Closing returns
+	focus to whatever opened it.
 -->
 <script lang="ts">
 	import CloseIcon from '#lib/components/icons/CloseIcon.svelte';
@@ -59,7 +61,7 @@
 				<video bind:this={video} class="size-full" controls preload="none" playsinline {poster}>
 					<source {src} type="video/mp4" />
 					{#if captions}
-						<track kind="captions" src={captions} srclang="en" label="English" default />
+						<track kind="captions" src={captions} srclang="en" label="English" />
 					{/if}
 				</video>
 			{:else}

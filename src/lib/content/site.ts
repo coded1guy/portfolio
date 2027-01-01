@@ -66,8 +66,9 @@ export const roleSequence: readonly Role[] = [
 	['Backend', 'Engineer']
 ];
 
-export const video: { title: string; src?: string; captions?: string } = {
-	title: 'Who I am · Emmanuel Olubiyi'
-	// src: '/video/who-i-am.mp4',
-	// captions: '/video/who-i-am.en.vtt'
+export const video: { title: string; src?: string; captions?: string; poster?: string } = {
+	title: 'Who I am · Emmanuel Olubiyi',
+	src: '/video/who-i-am.mp4',
+	captions: '/video/who-i-am.en.vtt',
+	poster: '/video/who-i-am-poster.jpg'
 };

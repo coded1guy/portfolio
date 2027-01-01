@@ -18,9 +18,10 @@ const budgets = {
 	/**
 	 * Every script in the build, all pages together. Raised from 60 KB with the
 	 * experience section: most of the growth is its copy, which the page needs in
-	 * its script to swap the card.
+	 * its script to swap the card. Raised from 66 KB when the video went live: it
+	 * was 21 bytes under, and the video's sources and the copy fixes added 28.
 	 */
-	js: 66 * KB,
+	js: 67 * KB,
 	/**
 	 * The landing page document, including its inlined CSS (inlined so first paint
 	 * needs no stylesheet request). Raised from 20 KB when the services section
