@@ -69,10 +69,11 @@ describe('Experience', () => {
 		expect(panel().querySelector('.note')).toBeNull();
 	});
 
-	it('lists what happened along the way', async () => {
+	it('lists what happened along the way, with the key words picked out', async () => {
 		const screen = await render(Experience);
-		const items = [...screen.container.querySelectorAll('.along li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
-		expect(items).toEqual(alongTheWay.map((a) => `${a.value} ${a.label}`));
+		const items = [...screen.container.querySelectorAll('.along li')];
+		expect(items.map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual(alongTheWay.map((a) => `${a.value} ${a.label.replaceAll('*', '')}`));
+		expect(items.map((li) => li.querySelector('b')?.textContent)).toEqual(alongTheWay.map((a) => a.label.split('*')[1]));
 	});
 
 	describe('on phones', () => {

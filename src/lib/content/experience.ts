@@ -197,10 +197,13 @@ export const stops: Stop[] = [
 	}
 ];
 
-/** Small things that don't belong to one employer. */
+/**
+ * Things that don't belong to one employer, in a band under the experience.
+ * Each label marks its one key phrase with asterisks, e.g. 'beginners *taught* web development'.
+ */
 export const alongTheWay = [
-	{ value: '100+', label: 'beginners taught web development' },
-	{ value: '10+', label: 'engineers co-led at Engineering Career Expo' },
-	{ value: '2024, 2025', label: 'APIConf and DevFest Lagos' },
-	{ value: 'AWS', label: 'Solutions Architect – Associate' }
+	{ value: '100+', label: 'beginners *taught* web development' },
+	{ value: '10+', label: 'engineers *co-led* at Engineering Career Expo' },
+	{ value: '2024, 2025', label: 'frontend engineer for *APIConf and DevFest Lagos*' },
+	{ value: 'AWS', label: 'certified *Solutions Architect* – Associate' }
 ] as const;

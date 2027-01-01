@@ -26,9 +26,10 @@ const budgets = {
 	 * The landing page document, including its inlined CSS (inlined so first paint
 	 * needs no stylesheet request). Raised from 20 KB when the services section
 	 * landed, and from 24 KB with the experience section: each landing section
-	 * adds markup and CSS.
+	 * adds markup and CSS. Raised from 30 KB when the along-the-way band under
+	 * the experience came back bigger, key words picked out: it was 48 bytes over.
 	 */
-	html: 30 * KB,
+	html: 31 * KB,
 	/** Both fonts. */
 	fonts: 35 * KB,
 	/** Any single image. */
