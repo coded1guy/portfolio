@@ -38,6 +38,8 @@ export const experienceIntro = {
 
 const number = (value: string, label: string): Impact => ({ kind: 'number', value, label });
 const words = (value: string, label: string): Impact => ({ kind: 'words', value, label });
+/** The group behind three of the stops; kept on one line when the role wraps. */
+const group = 'Winter\u00a0Holding';
 
 export const stops: Stop[] = [
 	{
@@ -121,27 +123,47 @@ export const stops: Stop[] = [
 		],
 		skills: ['Technical delivery', 'Working with government', 'Backend architecture', 'NATS JetStream']
 	},
+	// Winter Holding: I've worked across the group's business units, one stop each.
 	{
 		start: 'Dec 2025',
-		span: 'Dec 2025 – now · Remote, Lagos',
-		org: 'Winter Holding',
-		role: 'Senior Backend Engineer',
-		now: true,
-		summary: 'Keeping money moving across a fintech group, and building what’s next.',
+		span: 'Dec 2025 – Mar 2026 · Remote, Lagos',
+		org: 'Omora',
+		role: `Senior Backend Engineer · ${group}`,
+		now: false,
+		summary: 'Built how money moves on an investment platform, in naira and in crypto.',
 		handled: [
-			'Technical owner of a new crowdfunding platform: I run the stakeholder sessions, write the requirements, design it and lead the build, to SEC rules',
-			'Keep customers’ money moving: bank, bills, card, KYC and AML integrations, plus a recovery pipeline for failed transactions',
-			'Direct a frontend engineer; moving the company’s .NET services to .NET 10'
+			'Built the Polaris Bank integration on my own, so customers could pay in, cash out, and move between naira and crypto',
+			'Built the Quidax crypto integration on my own too, with live prices rechecked at every trade',
+			'Owned the identity checks and who can approve what on business accounts, and led the fixes when the books didn’t match'
 		],
 		impact: [
-			number('Hundreds of millions', 'of naira through Globus, built solo'),
-			number('2 hrs to 3 s', 'reconciliation export'),
-			number('3,000+', 'users, no technical failures'),
-			number('100%*', 'service reliability')
+			words('Built solo', 'both integrations: Polaris Bank, and Quidax for crypto'),
+			words('Fewer manual reviews', 'after a smarter retry on ID name mismatches')
 		],
-		skills: ['Stakeholders', 'Requirements', 'System design', 'C#/.NET', 'KYC/AML'],
+		skills: ['Bank integrations', 'Crypto', 'Identity checks', 'Access control', 'Reconciliation']
+	},
+	{
+		start: 'Mar 2026',
+		span: 'Mar 2026 – now · Remote, Lagos',
+		org: 'PennyTree',
+		role: `Senior Backend Engineer · ${group}`,
+		now: true,
+		summary: 'Keeping customers’ money moving, at a fintech powered by Penn MFB.',
+		handled: [
+			'Built the bank, bills and fraud-monitoring integrations on my own, plus a recovery pipeline for failed transactions',
+			'Manage the card, CoralPay and credit bureau integrations; made the old core faster and steadier',
+			'Next, in 2027: on the team building Penn MFB’s core banking rails'
+		],
+		impact: [
+			number('Hundreds of millions', 'of naira through Globus Bank, integrated solo'),
+			number('2 hrs to 3 s', 'for the accounts team’s reconciliation export'),
+			number('3,000+', 'referred users, no technical failures'),
+			number('100%*', 'reliability on accounts and bill payments')
+		],
+		skills: ['Payments', 'Reliability', 'Fraud monitoring', 'Security', 'C#/.NET'],
 		note: '*On our side, provider outages excluded.'
 	},
+	// Not part of the group.
 	{
 		start: 'Sep 2026',
 		span: 'Sep 2026 – now',
@@ -152,6 +174,26 @@ export const stops: Stop[] = [
 		handled: ['Forward deployed: building the robo-advisory MVP', 'Part of the SEC licensing meetings'],
 		impact: [words('MVP in build', 'robo-advisory'), words('SEC licensing', 'meetings, alongside the build')],
 		skills: ['Forward deployed', 'Robo-advisory', 'Regulatory work']
+	},
+	{
+		start: 'Nov 2026',
+		span: 'Nov 2026 – now · Remote, Lagos',
+		org: 'PennyTree Crowdfunding',
+		role: `Technical lead · ${group}`,
+		now: true,
+		summary: 'Leading the tech for a new investment crowdfunding platform, built to SEC rules.',
+		handled: [
+			'Run the stakeholder sessions, turn the business model and the SEC rules into requirements, and design the system',
+			'Lead the build, frontend and backend, and direct a frontend engineer',
+			'Designing how money moves safely: investor checks, two-person approvals, and a purchase flow that can’t oversell an offer'
+		],
+		impact: [
+			words('Technical lead', 'from the first stakeholder session to the build'),
+			words('SEC rules', 'built into the requirements, before any code'),
+			words('Two-person sign-off', 'so no one officer can approve a raise alone'),
+			words('No overselling', 'units lock the moment an investor commits')
+		],
+		skills: ['Stakeholders', 'Requirements', 'System design', 'Team leadership', 'Compliance']
 	}
 ];
 

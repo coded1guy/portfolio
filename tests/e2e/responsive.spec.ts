@@ -1,3 +1,4 @@
+import { stops } from '../../src/lib/content/experience.ts';
 import { expect, gotoSettled, test } from './fixtures.ts';
 
 const viewports = [
@@ -83,7 +84,7 @@ test.describe('responsive layout', () => {
 				const section = page.locator('section#experience');
 				await section.scrollIntoViewIfNeeded();
 				await expect(section).toHaveAttribute('data-revealed', 'true');
-				for (const n of [1, 7]) {
+				for (const n of [1, stops.length]) {
 					await page.locator(`#stop-${n}`).click();
 					await expect(page.locator(`#stop-${n}`)).toHaveAttribute('aria-selected', 'true');
 					const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -213,12 +214,15 @@ test.describe('responsive layout', () => {
 
 				test('the experience section fits the screen at every stop, rail and card included', async ({ page }) => {
 					await gotoSettled(page);
-					for (let n = 1; n <= 7; n++) {
-						await page.evaluate((n) => {
-							const pin = document.querySelector('#experience .pin') as HTMLElement;
-							const rect = pin.getBoundingClientRect();
-							window.scrollTo({ top: rect.top + scrollY + ((n - 1) / 6) * (rect.height - innerHeight), behavior: 'instant' });
-						}, n);
+					for (let n = 1; n <= stops.length; n++) {
+						await page.evaluate(
+							({ n, count }) => {
+								const pin = document.querySelector('#experience .pin') as HTMLElement;
+								const rect = pin.getBoundingClientRect();
+								window.scrollTo({ top: rect.top + scrollY + ((n - 1) / (count - 1)) * (rect.height - innerHeight), behavior: 'instant' });
+							},
+							{ n, count: stops.length }
+						);
 						await expect(page.locator(`#stop-${n}`)).toHaveAttribute('aria-selected', 'true');
 						const fit = await page.evaluate(() => {
 							const q = (s: string) => (document.querySelector(`#experience ${s}`) as HTMLElement).getBoundingClientRect();

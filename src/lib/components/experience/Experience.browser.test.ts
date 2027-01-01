@@ -15,6 +15,9 @@ const selected = () => tabs().findIndex((t) => t.getAttribute('aria-selected') =
 const panel = () => document.getElementById('experience-panel') as HTMLElement;
 const summary = () => panel().querySelector('.summary')?.textContent;
 const button = (name: string) => document.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`) as HTMLButtonElement;
+/** The last stop, and the one with the footnoted reliability number (1-based). */
+const last = stops.length;
+const noted = stops.findIndex((s) => s.note) + 1;
 
 /** Scrolls the window so stop `n` (1-based) is the one the pinned section shows. */
 function scrollToStop(screen: Screen, n: number) {
@@ -60,9 +63,9 @@ describe('Experience', () => {
 	it('footnotes the reliability number: our side, provider outages excluded', async () => {
 		await page.viewport(390, 844);
 		await render(Experience);
-		await tab(6).click();
+		await tab(noted).click();
 		expect(panel().querySelector('.note')?.textContent).toBe('*On our side, provider outages excluded.');
-		await tab(5).click();
+		await tab(noted - 1).click();
 		expect(panel().querySelector('.note')).toBeNull();
 	});
 
@@ -87,11 +90,11 @@ describe('Experience', () => {
 			await button('Next role').click();
 			expect(selected()).toBe(2);
 			expect(summary()).toBe(stops[1]?.summary);
-			await tab(7).click();
-			expect(selected()).toBe(7);
+			await tab(last).click();
+			expect(selected()).toBe(last);
 			expect(button('Next role').disabled).toBe(true);
 			await button('Previous role').click();
-			expect(selected()).toBe(6);
+			expect(selected()).toBe(last - 1);
 		});
 
 		it('scrolls the rail sideways to the chosen stop', async () => {
@@ -121,9 +124,9 @@ describe('Experience', () => {
 			expect(selected()).toBe(2);
 			await expect.poll(() => document.activeElement).toBe(tab(2));
 			await userEvent.keyboard('{End}');
-			expect(selected()).toBe(7);
+			expect(selected()).toBe(last);
 			await userEvent.keyboard('{ArrowRight}');
-			expect(selected()).toBe(7);
+			expect(selected()).toBe(last);
 			await userEvent.keyboard('{Home}');
 			expect(selected()).toBe(1);
 			await userEvent.keyboard('{ArrowLeft}');
@@ -142,8 +145,8 @@ describe('Experience', () => {
 			scrollToStop(screen, 4);
 			await expect.poll(selected).toBe(4);
 			expect(Math.round((screen.container.querySelector('.stage') as HTMLElement).getBoundingClientRect().top)).toBe(0);
-			scrollToStop(screen, 7);
-			await expect.poll(selected).toBe(7);
+			scrollToStop(screen, last);
+			await expect.poll(selected).toBe(last);
 			scrollToStop(screen, 1);
 			await expect.poll(selected).toBe(1);
 		});
