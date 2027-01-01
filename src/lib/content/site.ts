@@ -46,7 +46,7 @@ export const sections = navLinks.flatMap((link) => (link.href === '/' ? [] : [li
 export const hero = {
 	greeting: ['Hi,', 'I', 'am', 'Emmanuel', 'Olubiyi'],
 	lead: 'I am a',
-	bio: 'I’m Emmanuel Olubiyi, a backend engineer in Lagos, Nigeria, with 6+ years in software. I build payment, banking and compliance systems for regulated fintech. I’ve integrated and maintain a long list of banking, bills, card, credit and identity providers, and I like making the messy parts of money movement boring and dependable.',
+	bio: 'I’m Emmanuel Olubiyi, a backend engineer in Lagos, Nigeria, with 6+ years in software. I build payment, banking and compliance systems for regulated fintech. I’ve integrated and maintain a long list of banking, bills, card, credit and identity providers. I take on the boring parts everything depends on, and make them reliable.',
 	photoAlt: 'Portrait of Emmanuel Olubiyi in a dark suit and tie',
 	watch: {
 		label: 'Watch who I am',

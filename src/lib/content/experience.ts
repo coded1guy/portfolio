@@ -107,16 +107,16 @@ export const stops: Stop[] = [
 		org: 'Gateway Shield',
 		role: 'Co-built backend · GovTech',
 		now: false,
-		summary: 'A safety platform for the police and the public, with 100% uptime.',
+		summary: 'A safety platform for the police and the public, across Ogun State.',
 		handled: [
 			'Co-built the backend from scratch (about 60%) and led technical delivery with the Ogun State Police Command',
-			'Made sure no report gets lost and reporters stay anonymous',
+			'Designed how reports reach the police, and kept reporters anonymous',
 			'Now building about 90% of Phase 2, taking it to 5 more states'
 		],
 		impact: [
-			number('100%', 'uptime over 6+ months'),
 			number('1,600+', 'users'),
-			number('500+', 'cases, all 20 LGAs'),
+			number('1,000+', 'cases resolved in 2026'),
+			number('All 20', 'LGAs in Ogun State'),
 			number('17+', 'national outlets covered the launch')
 		],
 		skills: ['Technical delivery', 'Working with government', 'Backend architecture', 'NATS JetStream']
