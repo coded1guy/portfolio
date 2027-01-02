@@ -7,7 +7,8 @@ import { contact } from '#lib/content/site.ts';
  */
 export const contactPage = {
 	title: 'Contact',
-	description: 'Tell me what you’re building. Message me on WhatsApp, by email or on X.',
+	/** For search results and link previews, so it names who you'd be talking to. */
+	description: 'Talk to Emmanuel Olubiyi, a backend engineer in Lagos, Nigeria, about what you’re building: on WhatsApp, by email or on X.',
 	overline: 'Contact',
 	headline: 'Let’s talk.',
 	prompts: {

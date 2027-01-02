@@ -20,8 +20,9 @@ export default defineConfig({
 	},
 	projects: [
 		{ name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1440, height: 900 } } },
-		// The responsive spec sets its own viewports, so it runs in the desktop project only.
-		{ name: 'mobile', use: { ...devices['Pixel 7'], channel: 'chrome' }, testIgnore: 'responsive.spec.ts' }
+		// The desktop project only: the responsive spec sets its own viewports, and
+		// what search engines read (the seo spec) is the same on every screen.
+		{ name: 'mobile', use: { ...devices['Pixel 7'], channel: 'chrome' }, testIgnore: ['responsive.spec.ts', 'seo.spec.ts'] }
 	],
 	webServer: {
 		command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
