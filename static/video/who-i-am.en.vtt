@@ -1,0 +1,175 @@
+WEBVTT
+
+1
+00:00:02.900 --> 00:00:05.530
+Moving money is the easy part.
+
+2
+00:00:05.550 --> 00:00:08.680
+The hard part is everything around it:
+
+3
+00:00:08.700 --> 00:00:11.890
+the bank that times out on your busiest day,
+
+4
+00:00:11.910 --> 00:00:14.590
+the transfer stuck on “pending”,
+
+5
+00:00:14.610 --> 00:00:17.890
+the customer data that must never leak.
+
+6
+00:00:17.910 --> 00:00:20.090
+That is the part I fix.
+
+7
+00:00:20.655 --> 00:00:23.705
+Hi, I’m Emmanuel Olubiyi,
+
+8
+00:00:24.345 --> 00:00:27.215
+a backend engineer based in Lagos, Nigeria.
+
+9
+00:00:27.825 --> 00:00:30.295
+I spent six years in software,
+
+10
+00:00:30.315 --> 00:00:33.865
+and these days I build the payment, banking
+
+11
+00:00:33.885 --> 00:00:36.930
+and compliance systems fintechs run on.
+
+12
+00:00:37.216 --> 00:00:42.651
+I’ve built multiple bank and provider
+integrations on my own.
+
+13
+00:00:42.671 --> 00:00:44.091
+Through just one of them,
+
+14
+00:00:44.111 --> 00:00:47.581
+hundreds of millions of naira have moved.
+
+15
+00:00:48.461 --> 00:00:51.646
+Transactions fail. They always will.
+
+16
+00:00:51.974 --> 00:00:56.004
+So I built a recovery pipeline that catches them
+
+17
+00:00:56.024 --> 00:00:59.004
+and pushes them through or reverses them,
+
+18
+00:00:59.024 --> 00:01:02.104
+before the customer has to call.
+
+19
+00:01:02.924 --> 00:01:06.834
+I’ve made systems as much as 2,000 times faster
+
+20
+00:01:06.854 --> 00:01:10.584
+by fixing the small things that are easy to miss:
+
+21
+00:01:10.604 --> 00:01:13.584
+the database queries, the code patterns,
+
+22
+00:01:13.604 --> 00:01:18.679
+even the adapters that connect
+one part of the system to the next.
+
+23
+00:01:18.950 --> 00:01:20.145
+And outside fintech,
+
+24
+00:01:20.605 --> 00:01:24.815
+I co-built Gateway Shield with
+the Ogun State Police Command.
+
+25
+00:01:24.835 --> 00:01:28.295
+More than 1,600 people use it,
+
+26
+00:01:28.315 --> 00:01:32.495
+and over 1,000 cases have been resolved through it
+
+27
+00:01:32.515 --> 00:01:39.375
+across all 20 local governments in the state
+in 2026 alone.
+
+28
+00:01:40.005 --> 00:01:46.405
+I’ve also worked with businesses in edtech,
+advertising and construction,
+
+29
+00:01:46.425 --> 00:01:47.455
+helping them get seen
+
+30
+00:01:47.475 --> 00:01:53.430
+and building the tools they use
+to serve their own customers.
+
+31
+00:01:53.750 --> 00:01:57.630
+I take on the hard problems and give them my best,
+
+32
+00:01:58.045 --> 00:02:01.905
+because anything less isn’t worth doing.
+
+33
+00:02:02.605 --> 00:02:06.095
+I’ll tell you plainly where your system stands
+
+34
+00:02:06.115 --> 00:02:10.365
+and what the trade-offs are before you commit.
+
+35
+00:02:10.585 --> 00:02:13.065
+Then I build it, test it, document it
+
+36
+00:02:14.095 --> 00:02:17.085
+and hand it over, so it’s yours.
+
+37
+00:02:17.575 --> 00:02:21.285
+If something in your system keeps you up at night,
+
+38
+00:02:21.695 --> 00:02:23.835
+or you’re planning what to build next,
+
+39
+00:02:23.855 --> 00:02:25.755
+book a short call with me.
+
+40
+00:02:25.775 --> 00:02:27.975
+I’ll take on the boring parts,
+
+41
+00:02:27.995 --> 00:02:30.165
+the ones everything depends on,
+
+42
+00:02:30.185 --> 00:02:32.395
+and make them reliable.
