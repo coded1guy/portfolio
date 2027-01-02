@@ -7,11 +7,12 @@ Personal site of Emmanuel Olubiyi. SvelteKit (Svelte 5), fully prerendered, depl
 Requires Node 22.18+ (`.nvmrc` pins 24) and Google Chrome (the tests drive the installed Chrome; nothing downloads a browser).
 
 ```bash
-npm ci          # install exact versions from the lockfile
-npm run dev     # http://localhost:5173
-npm run check   # type and Svelte checks
-npm run build   # static output in build/ (or .vercel/output on Vercel)
-npm run preview # serve the production build
+npm ci             # install exact versions from the lockfile
+npm run dev        # http://localhost:5173
+npm run check      # type and Svelte checks
+npm run build      # static output in build/ (or .vercel/output on Vercel)
+npm run preview    # serve the production build
+npm run seo:images # redraw the link-preview cards and icons (see Search and sharing)
 ```
 
 ## Test
@@ -21,8 +22,8 @@ npm test                         # everything below, in order (what CI runs)
 npm run test:unit                # unit (Node) and component (real Chrome) tests
 npm run test:unit -- --coverage  # …with V8 coverage and thresholds, report in coverage/
 npm run test:watch               # the same, re-running on change
-npm run test:build               # build: no errors or warnings, every page, CSP, size budgets
-npm run test:e2e                 # end to end on the built site: intro, video, pages, responsive
+npm run test:build               # build: no errors or warnings, every page, CSP, what search engines read, size budgets
+npm run test:e2e                 # end to end on the built site: intro, video, pages, responsive, search tags
 npm run test:lighthouse          # Lighthouse mobile + desktop on the built site, reports in reports/
 ```
 
@@ -40,11 +41,12 @@ All of this is dev-only: none of it ends up in the build.
 src/
   app.html, app.css          document shell, boot script, design tokens (Tailwind v4 @theme)
   lib/
-    content/                 copy: site.ts (hero, nav, contact, resume), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside), contact.ts (the contact page and the links behind it), experience.ts (the roles), skills.ts (the three rows of names), footer.ts (the footer)
+    content/                 copy: site.ts (hero, nav, contact, resume), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside), contact.ts (the contact page and the links behind it), seo.ts (the link-preview cards, who the site is about), experience.ts (the roles), skills.ts (the three rows of names), footer.ts (the footer)
     intro/                   the landing intro: timeline (single source of timing), dice, glide, state
     nav/                     for the nav: scroll state, idle timer, the surface under it (for its tint)
     problems/cycle.ts        wrap-around stepping and arrow-key targets for the problem list
     experience/walk.ts       scroll position ↔ active stop for the pinned experience walk, rail offset, rail keys
+    seo/schema.ts            structured data (schema.org, as JSON-LD) for the landing and contact pages
     components/
       hero/                  Hero → IntroCurtain, RoleTitle → Die, HeroBio, HeroPortrait → WatchButton
       nav/                   SiteNav (hides while scrolling, glass when it stops; menu below 1024px), NavLabel
@@ -58,8 +60,10 @@ src/
       services/              Services → ServiceDialog: card grid, and a <dialog> lightbox (a sheet on phones)
       video/VideoDialog.svelte  native <dialog> lightbox for "Watch who I am"
       contact/ContactPage.svelte  the contact page: "Let’s talk.", what to tell me, and WhatsApp, email and X
-  routes/                    landing, contact page, placeholders for the pages still to design, error page
-scripts/                     build check and Lighthouse runner
+      seo/Seo.svelte         every page's head: title, description, canonical address or noindex, link-preview card, structured data
+  routes/                    landing, contact page, placeholders for the pages still to design, error page, sitemap.xml
+static/                      served as is: resume, video, icons, link-preview cards (og/), robots.txt
+scripts/                     build check, Lighthouse runner, and the maker of the cards and icons (seo-images.ts)
 tests/e2e/                   Playwright specs
 ```
 
@@ -108,6 +112,17 @@ On every page, from the layout. Charcoal, the only dark band on the site, used a
 ## The contact page
 
 Conversations first: for now every enquiry goes to WhatsApp, email or X, and a booking flow comes later, once pricing is drafted from these conversations. A poster on amaranth 50 (`data-surface="amaranth"`): "Let’s talk." in very large brand type, "What to tell me" beside it (what you're building, what's not working, when, the budget), then the three channels as big words under hairlines, with what opens next to each. WhatsApp (`wa.me`) and email (`mailto:` with a subject) open with those four lines ready to fill in, so each first message carries what it takes to price the work; X opens the profile. WhatsApp and X open in a new tab, said so to screen readers. From 1024px it fits one screen (1024×768 to 1920×1080), with the headline and channel sizes following the screen's height too; below that it stacks: headline, what to tell me, channels. The links are built in `src/lib/content/contact.ts` from `contact` in `site.ts` (email, WhatsApp number, X). The `[section]` route now only serves the pages still to design (`placeholders` in `site.ts`).
+
+## Search and sharing
+
+Every page gets its head from `Seo.svelte`: the title and description search results show, one canonical address on `https://www.lordemmo.me`, and the card a shared link shows on WhatsApp, LinkedIn, X and Slack (Open Graph, plus X's own tags). The landing page's title and description name the work and the place people search with: backend engineer, payment, banking and compliance systems, Lagos, Nigeria.
+
+- **What's listed.** Home and the contact page (`indexed` in `site.ts`) are the pages in `/sitemap.xml`, which `robots.txt` points to. The placeholders ask to stay out of search (`noindex`) while they say "on its way"; when a page is designed, add it to `built` in `site.ts` and it joins the sitemap. The error page stays out too.
+- **Who it's about.** `src/lib/seo/schema.ts` gives search engines structured data: the landing page is a profile page about a person (name, the brand name lordemmo, photo, job title, Lagos, email, what I work on, and the LinkedIn, GitHub and X profiles that are the same person); the contact page points to the same person. It's JSON-LD in the head: data, not a script the browser runs, so the CSP stays strict, and every `<` in it is escaped.
+- **The cards** are 1200 × 630 JPEGs in `static/og/`, one for home (the portrait and role) and one for contact (its poster). `npm run seo:images` draws them in Chrome from the site's own fonts, colours, portrait and copy, picks the best quality under the 100 KB image budget, and also draws `favicon.ico` (16, 32 and 48 px) and `apple-touch-icon.png` from `static/favicon.svg`. Run it after changing anything they show, and commit the pictures: the build doesn't need a browser.
+- **The icons** are plain files at fixed addresses, because search results can't fetch an icon that's inlined into the page.
+- **Checked.** The build check fails if a listed page loses its title, description, canonical address or card, if a placeholder loses `noindex`, or if the sitemap or `robots.txt` drift from `indexed`; `tests/e2e/seo.spec.ts` checks the same in the browser, that the tags swap (never double) when you move between pages, and that the cards are the right size.
+- **Outside the code.** Verify the domain in Google Search Console (a DNS TXT record on `lordemmo.me` covers www and every address) and submit `https://www.lordemmo.me/sitemap.xml`; Bing Webmaster Tools can import the site from there.
 
 ## Decisions
 

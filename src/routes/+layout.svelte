@@ -1,7 +1,6 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
-	import favicon from '#lib/assets/favicon.svg';
 	import nunitoSans from '#lib/assets/fonts/nunito-sans-var-latin.woff2';
 	import SiteFooter from '#lib/components/footer/SiteFooter.svelte';
 	import SiteNav from '#lib/components/nav/SiteNav.svelte';
@@ -11,7 +10,14 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} type="image/svg+xml" />
+	<!--
+		Plain files at fixed addresses, which search results need for the site's icon
+		(an inlined icon can't be fetched). The .ico is for browsers and tools that ask
+		for it by name; its size keeps browsers on the SVG.
+	-->
+	<link rel="icon" href="/favicon.ico" sizes="48x48" />
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	<!-- The heading font is on screen from the first frame. -->
 	<link rel="preload" href={nunitoSans} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
