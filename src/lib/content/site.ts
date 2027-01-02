@@ -16,9 +16,13 @@ export const navLinks = [
 	{ href: '/contact', label: 'Contact' }
 ] as const;
 
-/** Where to find me. The email is the public one from the content pack. */
+/** Where to find me. The email is the public one from the content pack; WhatsApp is the number on the resume. */
 export const contact = {
 	email: 'emmanuel.olubiyi001@gmail.com',
+	/** In international form without the plus, as wa.me links need it. */
+	whatsapp: '2348116604581',
+	x: 'https://x.com/lord_emmo',
+	xHandle: '@lord_emmo',
 	linkedin: 'https://www.linkedin.com/in/emmanuel-olubiyi',
 	github: 'https://github.com/coded1guy'
 } as const;
@@ -40,13 +44,17 @@ export const resume: Resume = {
 
 type SectionHref = Exclude<(typeof navLinks)[number]['href'], '/'>;
 export type Section = SectionHref extends `/${infer S}` ? S : never;
-/** Every page in the nav except home: these share the [section] route. */
+/** Every page in the nav except home. */
 export const sections = navLinks.flatMap((link) => (link.href === '/' ? [] : [link.href.slice(1) as Section]));
+/** Pages with a route of their own. */
+const built: readonly Section[] = ['contact'];
+/** The pages still waiting for their design: they share the [section] placeholder route. */
+export const placeholders = sections.filter((section) => !built.includes(section));
 
 export const hero = {
 	greeting: ['Hi,', 'I', 'am', 'Emmanuel', 'Olubiyi'],
 	lead: 'I am a',
-	bio: 'I’m Emmanuel Olubiyi, a backend engineer in Lagos, Nigeria, with 6+ years in software. I build payment, banking and compliance systems for regulated fintech. I’ve integrated and maintain a long list of banking, bills, card, credit and identity providers, and I like making the messy parts of money movement boring and dependable.',
+	bio: 'I’m Emmanuel Olubiyi, a backend engineer in Lagos, Nigeria, with 6+ years in software. I build payment, banking and compliance systems for regulated fintech. I’ve integrated and maintain a long list of banking, bills, card, credit and identity providers. I take on the boring parts everything depends on, and make them reliable.',
 	photoAlt: 'Portrait of Emmanuel Olubiyi in a dark suit and tie',
 	watch: {
 		label: 'Watch who I am',
@@ -66,8 +74,9 @@ export const roleSequence: readonly Role[] = [
 	['Backend', 'Engineer']
 ];
 
-export const video: { title: string; src?: string; captions?: string } = {
-	title: 'Who I am · Emmanuel Olubiyi'
-	// src: '/video/who-i-am.mp4',
-	// captions: '/video/who-i-am.en.vtt'
+export const video: { title: string; src?: string; captions?: string; poster?: string } = {
+	title: 'Who I am · Emmanuel Olubiyi',
+	src: '/video/who-i-am.mp4',
+	captions: '/video/who-i-am.en.vtt',
+	poster: '/video/who-i-am-poster.jpg'
 };

@@ -73,7 +73,7 @@ describe('VideoDialog', () => {
 		expect(video.paused).toBe(true);
 		const track = video.querySelector('track') as HTMLTrackElement;
 		expect(track.kind).toBe('captions');
-		expect(track.default).toBe(true);
+		expect(track.default).toBe(false);   // offered from CC, off at first: the video shows its key words on screen
 	});
 
 	it('pauses the video when it closes', async () => {

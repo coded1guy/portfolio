@@ -107,15 +107,15 @@ export const services: readonly Service[] = [
 		],
 		done: [
 			'Built KYC pipelines with QoreID for BVN and NIN, Smile ID for liveness and Dojah for AML screening, plus transaction monitoring.',
-			'Designed maker-checker approvals so no single compliance officer can approve a fundraiser, and anonymity by design on Gateway Shield.'
+			'Designed maker-checker approvals so no single compliance officer can approve a fundraiser.'
 		],
 		tint: 'mint'
 	},
 	{
 		title: 'Security and monitoring',
 		line: 'Supported versions, safer patterns, and logs, metrics and alerts that show trouble as it starts.',
-		stat: '100% uptime',
-		context: 'Gateway Shield, live for 6+ months',
+		stat: '1,600+ people',
+		context: 'use Gateway Shield, a police safety platform I co-built',
 		intro:
 			'Attackers look for what you haven’t patched, and you can’t fix what you can’t see. I keep the money path current and make problems visible early.',
 		get: [
@@ -125,7 +125,7 @@ export const services: readonly Service[] = [
 			'Runbooks for the incidents you will actually have'
 		],
 		done: [
-			'Co-built Gateway Shield with the Ogun State Police Command: 100% uptime over 6+ months, with durable notifications on NATS JetStream.',
+			'Co-built Gateway Shield with the Ogun State Police Command, with durable notifications on NATS JetStream.',
 			'Migrating .NET services off .NET 6, which is out of support, to .NET 10.'
 		],
 		tint: 'taupe'

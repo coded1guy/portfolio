@@ -4,6 +4,7 @@
  */
 export const talk = {
 	headline: 'Want to talk more about my services?',
-	sub: 'Book an appointment with me today.',
-	action: { label: 'Book an appointment', href: '/contact' }
+	// A non-breaking space keeps "on X." together on phones.
+	sub: 'Message me on WhatsApp, by email or on\u00a0X.',
+	action: { label: 'Let’s talk', href: '/contact' }
 } as const;

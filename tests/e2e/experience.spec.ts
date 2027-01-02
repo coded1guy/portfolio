@@ -1,14 +1,21 @@
 import type { Page } from '@playwright/test';
+import { stops } from '../../src/lib/content/experience.ts';
 import { expect, gotoSettled, test } from './fixtures.ts';
+
+/** The stop with the footnoted reliability number (1-based). */
+const noted = stops.findIndex((s) => s.note) + 1;
 
 /** Scrolls the page so the pinned experience section shows stop `n` (1-based). */
 async function scrollToStop(page: Page, n: number) {
-	await page.evaluate((n) => {
-		const pin = document.querySelector('#experience .pin') as HTMLElement;
-		const rect = pin.getBoundingClientRect();
-		const run = Math.max(0, rect.height - innerHeight);
-		window.scrollTo({ top: rect.top + scrollY + ((n - 1) / 6) * run, behavior: 'instant' });
-	}, n);
+	await page.evaluate(
+		({ n, count }) => {
+			const pin = document.querySelector('#experience .pin') as HTMLElement;
+			const rect = pin.getBoundingClientRect();
+			const run = Math.max(0, rect.height - innerHeight);
+			window.scrollTo({ top: rect.top + scrollY + ((n - 1) / (count - 1)) * run, behavior: 'instant' });
+		},
+		{ n, count: stops.length }
+	);
 }
 
 const selected = (page: Page) => page.locator('#experience [role="tab"][aria-selected="true"]');
@@ -32,7 +39,7 @@ test.describe('experience', () => {
 		await section.scrollIntoViewIfNeeded();
 		await expect(section).toHaveAttribute('data-revealed', 'true');
 		await expect(page.getByRole('heading', { level: 2, name: 'Six years, earliest to latest.' })).toBeVisible();
-		await expect(page.getByRole('tab')).toHaveCount(7);
+		await expect(page.getByRole('tab')).toHaveCount(stops.length);
 
 		await scrollToStop(page, 2);
 		const header = page.locator('header.site-nav');
@@ -48,11 +55,13 @@ test.describe('experience', () => {
 		await scrollToStop(page, 5);
 		await expect(selected(page)).toHaveId('stop-5');
 		await expect(page.getByRole('tabpanel')).toContainText('A safety platform for the police and the public');
+		await scrollToStop(page, noted - 1);
+		await expect(selected(page)).toHaveId(`stop-${noted - 1}`);
 		await settled(page);
 
 		const before = await page.evaluate(() => scrollY);
 		await page.getByRole('button', { name: 'Next role' }).click();
-		await expect(selected(page)).toHaveId('stop-6');
+		await expect(selected(page)).toHaveId(`stop-${noted}`);
 		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
 		await expect(page.getByRole('tabpanel')).toContainText('*On our side, provider outages excluded.');
 	});

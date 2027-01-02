@@ -1,3 +1,4 @@
+import { stops } from '../../src/lib/content/experience.ts';
 import { expect, gotoSettled, test } from './fixtures.ts';
 
 const viewports = [
@@ -83,7 +84,7 @@ test.describe('responsive layout', () => {
 				const section = page.locator('section#experience');
 				await section.scrollIntoViewIfNeeded();
 				await expect(section).toHaveAttribute('data-revealed', 'true');
-				for (const n of [1, 7]) {
+				for (const n of [1, stops.length]) {
 					await page.locator(`#stop-${n}`).click();
 					await expect(page.locator(`#stop-${n}`)).toHaveAttribute('aria-selected', 'true');
 					const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -140,6 +141,19 @@ test.describe('responsive layout', () => {
 				expect(sizes.page).toBeLessThanOrEqual(0);
 				expect(sizes.panel).toBeLessThanOrEqual(0);
 				expect(sizes.locked).toBe('hidden');
+			});
+
+			test('the contact page never overflows sideways, and “Let’s talk.” stays on one line', async ({ page }) => {
+				await gotoSettled(page, '/contact');
+				const fit = await page.evaluate(() => {
+					const headline = document.querySelector('.contact h1') as HTMLElement;
+					return {
+						overflow: document.documentElement.scrollWidth - window.innerWidth,
+						lines: Math.round(headline.getBoundingClientRect().height / parseFloat(getComputedStyle(headline).lineHeight))
+					};
+				});
+				expect(fit.overflow).toBeLessThanOrEqual(0);
+				expect(fit.lines).toBe(1);
 			});
 
 			test('the navigation is reachable', async ({ page }) => {
@@ -213,12 +227,15 @@ test.describe('responsive layout', () => {
 
 				test('the experience section fits the screen at every stop, rail and card included', async ({ page }) => {
 					await gotoSettled(page);
-					for (let n = 1; n <= 7; n++) {
-						await page.evaluate((n) => {
-							const pin = document.querySelector('#experience .pin') as HTMLElement;
-							const rect = pin.getBoundingClientRect();
-							window.scrollTo({ top: rect.top + scrollY + ((n - 1) / 6) * (rect.height - innerHeight), behavior: 'instant' });
-						}, n);
+					for (let n = 1; n <= stops.length; n++) {
+						await page.evaluate(
+							({ n, count }) => {
+								const pin = document.querySelector('#experience .pin') as HTMLElement;
+								const rect = pin.getBoundingClientRect();
+								window.scrollTo({ top: rect.top + scrollY + ((n - 1) / (count - 1)) * (rect.height - innerHeight), behavior: 'instant' });
+							},
+							{ n, count: stops.length }
+						);
 						await expect(page.locator(`#stop-${n}`)).toHaveAttribute('aria-selected', 'true');
 						const fit = await page.evaluate(() => {
 							const q = (s: string) => (document.querySelector(`#experience ${s}`) as HTMLElement).getBoundingClientRect();
@@ -257,6 +274,17 @@ test.describe('responsive layout', () => {
 					expect(Math.round(fit.height)).toBe(size.height);
 					expect(fit.gridBottom).toBeLessThanOrEqual(size.height);
 					expect(fit.firstRow).toBe(3);
+				});
+
+				test('the contact page fits the screen, what to tell me beside the headline', async ({ page }) => {
+					await gotoSettled(page, '/contact');
+					const fit = await page.evaluate(() => {
+						const box = (selector: string) => (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
+						return { nav: box('header.site-nav nav').bottom, kicker: box('.contact .kicker').top, head: box('.contact .head').right, prompts: box('.contact .prompts').left, note: box('.contact .note').bottom };
+					});
+					expect(fit.kicker).toBeGreaterThanOrEqual(fit.nav);
+					expect(fit.head).toBeLessThan(fit.prompts);
+					expect(fit.note).toBeLessThanOrEqual(size.height);
 				});
 
 				test('the photo sits left of the copy', async ({ page }) => {

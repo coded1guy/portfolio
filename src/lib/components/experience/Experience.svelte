@@ -1,7 +1,8 @@
 <!--
 	The experience section, after the booking aside (Penpot: Pages › 06 · Experience).
 	A rail of roles, earliest to latest, and a card for the active one: what I
-	handled, the impact, the skills. From 1024px the section is pinned and
+	handled, the impact, the skills; under it, a band of things along the way,
+	key words picked out. From 1024px the section is pinned and
 	scrolling walks the rail (the arrow keys, the buttons and the stops do too,
 	by scrolling the page to that stop); the rail slides so the active stop sits a
 	third of the way in, and runs off both edges under a fade. Below 1024px it is
@@ -36,6 +37,8 @@
 	let caret = $state(0);
 
 	const stop = $derived(stops[active] as Stop);
+	/** Each along-the-way label split around its key phrase: before, key, after. */
+	const along = alongTheWay.map((item) => ({ value: item.value, parts: item.label.split('*') }));
 
 	/** While the page scrolls to a chosen stop, keep that stop rather than the ones it passes. */
 	let heading: { index: number; until: number } | undefined;
@@ -300,10 +303,13 @@
 
 	<div class="inner after mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-[clamp(2rem,5.5vw,5rem)]">
 		<div class="along">
-			<h3 class="label">Along the way</h3>
+			<h3>Along the way</h3>
 			<ul>
-				{#each alongTheWay as item (item.value)}
-					<li><span class="value">{item.value}</span> <span class="what">{item.label}</span></li>
+				{#each along as item (item.value)}
+					<li>
+						<span class="value">{item.value}</span>
+						<span class="what">{item.parts[0]}<b>{item.parts[1]}</b>{item.parts[2]}</span>
+					</li>
 				{/each}
 			</ul>
 		</div>
@@ -324,7 +330,7 @@
 	}
 
 	.after {
-		padding-bottom: 4.5rem;
+		padding-block: 1rem 4.5rem;
 	}
 
 	.head {
@@ -339,7 +345,8 @@
 		gap: 0.75rem;
 	}
 
-	.kicker {
+	.kicker,
+	.along h3 {
 		font: 700 0.75rem / 1.2 var(--font-heading);
 		letter-spacing: 0.16em;
 		text-transform: uppercase;
@@ -708,31 +715,43 @@
 		color: var(--color-ink-soft);
 	}
 
-	/* ---------- Along the way ---------- */
+	/* ---------- Along the way: big figures, the key words in the brand colour ---------- */
 	.along {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		display: grid;
+		gap: 1.25rem;
 	}
 
 	.along ul {
-		display: flex;
-		flex-direction: column;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.75rem clamp(1.25rem, 3vw, 3rem);
+	}
+
+	.along li {
+		display: grid;
+		align-content: start;
 		gap: 0.5rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--color-line);
 	}
 
 	.along .value {
-		margin-right: 0.375rem;
-		font: 700 0.9375rem / 1.3 var(--font-heading);
+		font: 700 clamp(1.625rem, 3vw, 2.75rem) / 1.05 var(--font-heading);
+		letter-spacing: -0.03em;
 		color: var(--color-ink);
 	}
 
 	.along .what {
-		font-size: 0.875rem;
+		font-size: clamp(1rem, 0.9rem + 0.3vw, 1.125rem);
+		line-height: 1.45;
 		color: var(--color-ink-soft);
 	}
 
-	/* Tablets: four tiles across, the along-the-way items in a row. */
+	.along :global(b) {
+		color: var(--color-brand);
+	}
+
+	/* Tablets: four tiles across. */
 	@media (min-width: 40rem) {
 		.rail {
 			padding-inline: 2rem 3rem;
@@ -748,18 +767,6 @@
 
 		.card {
 			padding: 1.75rem;
-		}
-
-		.along {
-			flex-direction: row;
-			align-items: baseline;
-			gap: 1.5rem;
-		}
-
-		.along ul {
-			flex-direction: row;
-			flex-wrap: wrap;
-			column-gap: 2rem;
 		}
 	}
 
@@ -784,7 +791,11 @@
 		}
 
 		.after {
-			padding-block: 0.5rem clamp(3rem, 8vh, 5rem);
+			padding-block: clamp(1.5rem, 4vh, 2.5rem) clamp(3rem, 8vh, 5rem);
+		}
+
+		.along ul {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 
 		/* The line under the headline moves beside it, as in the services header. */

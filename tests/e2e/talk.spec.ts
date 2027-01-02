@@ -1,3 +1,4 @@
+import { talk } from '../../src/lib/content/talk.ts';
 import { expect, gotoSettled, test } from './fixtures.ts';
 
 test.describe('booking aside', () => {
@@ -22,10 +23,10 @@ test.describe('booking aside', () => {
 		await expect(header).toHaveAttribute('data-surface', 'amaranth');
 	});
 
-	test('"Book an appointment" goes to the contact page', async ({ page }) => {
+	test(`"${talk.action.label}" goes to the contact page`, async ({ page }) => {
 		await gotoSettled(page);
 		await page.locator('aside.talk').scrollIntoViewIfNeeded();
-		await page.getByRole('link', { name: 'Book an appointment' }).click();
+		await page.getByRole('link', { name: talk.action.label }).click();
 		await expect(page).toHaveURL(/\/contact$/);
 	});
 });
