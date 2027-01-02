@@ -6,5 +6,5 @@ export const entries: EntryGenerator = () => placeholders.map((section) => ({ se
 
 export const load: PageLoad = ({ params }) => {
 	const link = navLinks.find((l) => l.href === `/${params.section}`);
-	return { label: link?.label ?? params.section };
+	return { label: link?.label ?? params.section, path: `/${params.section}` };
 };

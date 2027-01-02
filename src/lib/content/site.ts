@@ -1,12 +1,19 @@
 import type { Role } from '#lib/intro/roles.ts';
 
+/**
+ * The landing page's title and description are what search results show for
+ * the site: the name, the work and the place people search with.
+ */
 export const site = {
 	name: 'Emmanuel Olubiyi',
-	title: 'Emmanuel Olubiyi · Backend engineer',
+	title: 'Emmanuel Olubiyi · Backend engineer in Lagos, Nigeria',
 	description:
-		'Emmanuel Olubiyi is a backend engineer in Lagos building payment, banking and compliance systems for regulated fintech.',
+		'Emmanuel Olubiyi is a backend engineer in Lagos, Nigeria, building payment, banking and compliance systems for regulated fintech.',
 	url: 'https://www.lordemmo.me'
 } as const;
+
+/** Every other page's title: the page, then the name. */
+export const pageTitle = (page: string) => `${page} · ${site.name}`;
 
 export const navLinks = [
 	{ href: '/', label: 'Home' },
@@ -50,6 +57,11 @@ export const sections = navLinks.flatMap((link) => (link.href === '/' ? [] : [li
 const built: readonly Section[] = ['contact'];
 /** The pages still waiting for their design: they share the [section] placeholder route. */
 export const placeholders = sections.filter((section) => !built.includes(section));
+/**
+ * The pages search engines should list: home and every designed page. The
+ * placeholders stay out (noindex) until they're built. The sitemap reads this.
+ */
+export const indexed = ['/', ...built.map((section) => `/${section}`)];
 
 export const hero = {
 	greeting: ['Hi,', 'I', 'am', 'Emmanuel', 'Olubiyi'],

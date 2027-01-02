@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { site } from '#lib/content/site.ts';
+	import { pageTitle } from '#lib/content/site.ts';
 </script>
 
 <svelte:head>
-	<title>{page.status} · {site.name}</title>
+	<title>{pageTitle(String(page.status))}</title>
+	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <main class="mx-auto grid min-h-svh max-w-[1440px] content-center gap-4 px-5 sm:px-8 lg:px-[clamp(2rem,5.5vw,5rem)]">
