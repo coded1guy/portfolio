@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, gotoSettled, test } from './fixtures.ts';
+import { contactPage } from '../../src/lib/content/contact.ts';
 import { navLinks, site } from '../../src/lib/content/site.ts';
 
 test.describe('pages', () => {
@@ -25,13 +26,16 @@ test.describe('pages', () => {
 	const navLink = (page: Page, isMobile: boolean, name: string) =>
 		page.getByRole('navigation', { name: isMobile ? 'Menu' : 'Main' }).getByRole('link', { name, exact: true });
 
+	/** A designed page's own headline; the placeholders show the page's name. */
+	const headings: Record<string, string> = { '/contact': contactPage.headline };
+
 	for (const link of navLinks.filter((l) => l.href !== '/')) {
 		test(`${link.label} is reachable from the nav`, async ({ page, isMobile }) => {
 			await gotoSettled(page);
 			await openNav(page, isMobile);
 			await navLink(page, isMobile, link.label).click();
 			await expect(page).toHaveURL(link.href);
-			await expect(page.getByRole('heading', { level: 1 })).toContainText(link.label);
+			await expect(page.getByRole('heading', { level: 1 })).toContainText(headings[link.href] ?? link.label);
 		});
 	}
 

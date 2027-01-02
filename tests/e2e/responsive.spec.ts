@@ -143,6 +143,19 @@ test.describe('responsive layout', () => {
 				expect(sizes.locked).toBe('hidden');
 			});
 
+			test('the contact page never overflows sideways, and “Let’s talk.” stays on one line', async ({ page }) => {
+				await gotoSettled(page, '/contact');
+				const fit = await page.evaluate(() => {
+					const headline = document.querySelector('.contact h1') as HTMLElement;
+					return {
+						overflow: document.documentElement.scrollWidth - window.innerWidth,
+						lines: Math.round(headline.getBoundingClientRect().height / parseFloat(getComputedStyle(headline).lineHeight))
+					};
+				});
+				expect(fit.overflow).toBeLessThanOrEqual(0);
+				expect(fit.lines).toBe(1);
+			});
+
 			test('the navigation is reachable', async ({ page }) => {
 				await gotoSettled(page);
 				const nav = page.getByRole('navigation', { name: 'Main' });
@@ -261,6 +274,17 @@ test.describe('responsive layout', () => {
 					expect(Math.round(fit.height)).toBe(size.height);
 					expect(fit.gridBottom).toBeLessThanOrEqual(size.height);
 					expect(fit.firstRow).toBe(3);
+				});
+
+				test('the contact page fits the screen, what to tell me beside the headline', async ({ page }) => {
+					await gotoSettled(page, '/contact');
+					const fit = await page.evaluate(() => {
+						const box = (selector: string) => (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
+						return { nav: box('header.site-nav nav').bottom, kicker: box('.contact .kicker').top, head: box('.contact .head').right, prompts: box('.contact .prompts').left, note: box('.contact .note').bottom };
+					});
+					expect(fit.kicker).toBeGreaterThanOrEqual(fit.nav);
+					expect(fit.head).toBeLessThan(fit.prompts);
+					expect(fit.note).toBeLessThanOrEqual(size.height);
 				});
 
 				test('the photo sits left of the copy', async ({ page }) => {

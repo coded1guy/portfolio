@@ -2,7 +2,7 @@
  * The technical review call to action, between the problem section and services
  * (Penpot: Pages › 03 · Review CTA). Three questions a review answers, then a
  * planning card for work that has not been built yet. One action: get in touch
- * to book a session.
+ * to set up a session.
  */
 export const review = {
 	overline: 'Technical review and planning',
@@ -26,5 +26,5 @@ export const review = {
 		title: 'What will it take to build?',
 		line: 'System design and architecture research, clear requirements, and the cost in compute, development time and money.'
 	},
-	action: { lead: 'Contact me now to book a session.', label: 'Contact me now', href: '/contact' }
+	action: { lead: 'Contact me now to set up a session.', label: 'Contact me now', href: '/contact' }
 } as const;

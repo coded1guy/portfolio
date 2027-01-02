@@ -40,7 +40,7 @@ All of this is dev-only: none of it ends up in the build.
 src/
   app.html, app.css          document shell, boot script, design tokens (Tailwind v4 @theme)
   lib/
-    content/                 copy: site.ts (hero, nav, contact, resume), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside), experience.ts (the roles), skills.ts (the three rows of names), footer.ts (the footer)
+    content/                 copy: site.ts (hero, nav, contact, resume), problems.ts (the ten problems), review.ts (the review call to action), services.ts (the six services), talk.ts (the booking aside), contact.ts (the contact page and the links behind it), experience.ts (the roles), skills.ts (the three rows of names), footer.ts (the footer)
     intro/                   the landing intro: timeline (single source of timing), dice, glide, state
     nav/                     for the nav: scroll state, idle timer, the surface under it (for its tint)
     problems/cycle.ts        wrap-around stepping and arrow-key targets for the problem list
@@ -57,7 +57,8 @@ src/
       footer/SiteFooter.svelte  the footer on every page: resume, quick links, where to find me, copyright, my name across the bottom
       services/              Services → ServiceDialog: card grid, and a <dialog> lightbox (a sheet on phones)
       video/VideoDialog.svelte  native <dialog> lightbox for "Watch who I am"
-  routes/                    landing, section placeholders, error page
+      contact/ContactPage.svelte  the contact page: "Let’s talk.", what to tell me, and WhatsApp, email and X
+  routes/                    landing, contact page, placeholders for the pages still to design, error page
 scripts/                     build check and Lighthouse runner
 tests/e2e/                   Playwright specs
 ```
@@ -80,7 +81,7 @@ Six cards on sky 100, a hard change from the problem section's taupe so the new 
 
 ## The booking aside
 
-After services: "Want to talk more about my services? Book an appointment with me today." and a **Book an appointment** button to the contact page. An `<aside>`, and a short band rather than a full screen, on amaranth 50 (`data-surface="amaranth"`), with a faint dashed ring turning slowly in the corner as a nod to the gears in the logo. Words left and button right from 1024px; stacked below.
+After services: "Want to talk more about my services? Message me on WhatsApp, by email or on X." and a **Let’s talk** button to the contact page (there's no booking yet). An `<aside>`, and a short band rather than a full screen, on amaranth 50 (`data-surface="amaranth"`), with a faint dashed ring turning slowly in the corner as a nod to the gears in the logo. Words left and button right from 1024px; stacked below.
 
 Everything you can click shows the pointer: a base rule in `app.css` covers links, buttons, `[role="button"]`, `summary`, `label[for]` and `select` (Tailwind's preflight leaves buttons on the arrow), and an e2e test checks every visible one on the page.
 
@@ -103,6 +104,10 @@ After skills, the last thing on the home page before the footer: "Got a hard pro
 On every page, from the layout. Charcoal, the only dark band on the site, used as an accent to close the page (the site stays light-only). Left: the logo and "Backend engineer in Lagos, Nigeria.", then "Take my resume with you." with a cornsilk download button. Right: three link columns: the pages, the landing sections ("On this page" at home, "On the home page" elsewhere; they link to `/#problems`, `/#services`, `/#experience`, `/#skills`) and where to find me (email in place; LinkedIn and GitHub in a new tab, said so to screen readers). Under a hairline: the copyright, with the build year, and Back to top, which scrolls up (instantly with reduced motion) and puts focus on the nav's logo without changing the address. My name runs across the bottom in white at 28%: a container query sizes it to the content width (`--ratio` is the name's width in ems), and it's cut just under the baseline. It's decoration, so it's `aria-hidden`.
 
 **The resume** is `static/resume.pdf`; to update it, replace that file. It downloads as `Emmanuel-Olubiyi-resume.pdf` from the footer block, the nav's outlined Resume pill after the links, and the full-width button at the foot of the phone menu. All three show only while `resume.href` is set in `src/lib/content/site.ts`; remove it to hide them. The build check fails if `href` is set and the file is missing.
+
+## The contact page
+
+Conversations first: for now every enquiry goes to WhatsApp, email or X, and a booking flow comes later, once pricing is drafted from these conversations. A poster on amaranth 50 (`data-surface="amaranth"`): "Let’s talk." in very large brand type, "What to tell me" beside it (what you're building, what's not working, when, the budget), then the three channels as big words under hairlines, with what opens next to each. WhatsApp (`wa.me`) and email (`mailto:` with a subject) open with those four lines ready to fill in, so each first message carries what it takes to price the work; X opens the profile. WhatsApp and X open in a new tab, said so to screen readers. From 1024px it fits one screen (1024×768 to 1920×1080), with the headline and channel sizes following the screen's height too; below that it stacks: headline, what to tell me, channels. The links are built in `src/lib/content/contact.ts` from `contact` in `site.ts` (email, WhatsApp number, X). The `[section]` route now only serves the pages still to design (`placeholders` in `site.ts`).
 
 ## Decisions
 
